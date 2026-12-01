@@ -1,157 +1,305 @@
-import React, { useState, useEffect } from 'react';
-import {
-  Key,
-  Sparkles,
-  Clock,
-  Flame,
-  ShieldCheck,
-  ChefHat,
-  Utensils,
-  AlertCircle,
-  CheckCircle2,
-  X,
-  RefreshCw,
-  ShoppingBag,
-  HeartPulse,
-  Leaf,
-  BookOpen,
-} from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, BookOpen, Key, RefreshCw } from 'lucide-react';
 import type {
-  AgeGroup,
   ApiSettings,
-  CuisineType,
-  DietType,
-  Gender,
-  HealthCondition,
+  BasketItem,
   Language,
   RecipeOption,
   UserProfile,
 } from './types/nutridawn';
 import {
+  DEFAULT_PROFILE,
+  NUTRIDAWN_LOGO_URL,
+  STORAGE_KEYS,
+} from './data/config';
+import { getCuratedFallbackRecipes } from './data/curatedFallbacks';
+import { t } from './data/i18n';
+import { Header } from './components/Header';
+import { HeroSection } from './components/HeroSection';
+import { PreferenceStudio } from './components/PreferenceStudio';
+import { KitchenLoader } from './components/KitchenLoader';
+import { OptionsGrid } from './components/OptionsGrid';
+import { RecipeDetail } from './components/RecipeDetail';
+import { CookModeModal } from './components/CookModeModal';
+import { BasketModal } from './components/BasketModal';
+import { ShareCardModal } from './components/ShareCardModal';
+import { SavedRecipesDrawer } from './components/SavedRecipesDrawer';
+import { MethodologyModal } from './components/MethodologyModal';
+import { ApiSettingsModal } from './components/ApiSettingsModal';
+import {
   generateValidatedBreakfasts,
   getApiSettings,
-  getGuardrailStats,
 } from './services/recipeService';
-import { ApiSettingsModal } from './components/ApiSettingsModal';
 
-const PROFILE_STORAGE_KEY = 'nutridawn_user_profile_v1';
-const LANG_STORAGE_KEY = 'nutridawn_lang_v1';
+function loadJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
 
-const DEFAULT_PROFILE: UserProfile = {
-  ageGroup: 'adult',
-  gender: 'neutral',
-  healthCondition: 'none',
-  cuisine: 'bengali',
-  dietType: 'vegetarian',
-  maxPrepMinutes: 15,
-  pantryInput: '',
-};
-
-export function App() {
+export default function App() {
   const [lang, setLang] = useState<Language>(() => {
-    try {
-      const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
-      return saved === 'bn' ? 'bn' : 'en';
-    } catch {
-      return 'en';
-    }
+    const saved = window.localStorage.getItem(STORAGE_KEYS.language);
+    return saved === 'bn' ? 'bn' : 'en';
+  });
+
+  const [isReturningUser, setIsReturningUser] = useState<boolean>(() => {
+    return Boolean(window.localStorage.getItem(STORAGE_KEYS.profile));
   });
 
   const [profile, setProfile] = useState<UserProfile>(() => {
-    try {
-      const raw = window.localStorage.getItem(PROFILE_STORAGE_KEY);
-      if (raw) {
-        return { ...DEFAULT_PROFILE, ...JSON.parse(raw) };
-      }
-    } catch {
-      // ignore storage errors
-    }
-    return DEFAULT_PROFILE;
+    const saved = loadJson<Partial<UserProfile>>(STORAGE_KEYS.profile, {});
+    return { ...DEFAULT_PROFILE, ...saved };
   });
 
-  const [apiSettings, setApiSettings] = useState<ApiSettings>(() => getApiSettings());
-  const [isApiModalOpen, setIsApiModalOpen] = useState(false);
+  const [apiSettings, setApiSettings] = useState<ApiSettings>(() =>
+    getApiSettings()
+  );
+  const [apiModalOpen, setApiModalOpen] = useState(false);
 
-  const [recipes, setRecipes] = useState<RecipeOption[]>([]);
-  const [usedFallback, setUsedFallback] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [progressStep, setProgressStep] = useState(0);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [options, setOptions] = useState<RecipeOption[]>([]);
   const [selectedRecipe, setSelectedRecipe] = useState<RecipeOption | null>(null);
-  const [seenTitles, setSeenTitles] = useState<string[]>([]);
-  const [stats, setStats] = useState(() => getGuardrailStats());
+  const [servings, setServings] = useState<number>(1);
+  const [isOfflineSource, setIsOfflineSource] = useState<boolean>(false);
 
-  const isBn = lang === 'bn';
+  const [isGenerating, setIsGenerating] = useState<boolean>(false);
+  const [progressPct, setProgressPct] = useState<number>(0);
+  const [apiError, setApiError] = useState<string | null>(null);
+
+  const [savedRecipes, setSavedRecipes] = useState<RecipeOption[]>(() =>
+    loadJson<RecipeOption[]>(STORAGE_KEYS.savedRecipes, [])
+  );
+  const [basketItems, setBasketItems] = useState<BasketItem[]>(() =>
+    loadJson<BasketItem[]>(STORAGE_KEYS.basket, [])
+  );
+
+  const [cookModeOpen, setCookModeOpen] = useState(false);
+  const [basketOpen, setBasketOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [savedOpen, setSavedOpen] = useState(false);
+  const [methodologyOpen, setMethodologyOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = (message: string) => {
+    setToast(message);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 3000);
+  };
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(LANG_STORAGE_KEY, lang);
-    } catch {
-      // ignore
-    }
+    window.localStorage.setItem(STORAGE_KEYS.language, lang);
+    document.documentElement.lang = lang === 'bn' ? 'bn' : 'en';
   }, [lang]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
-    } catch {
-      // ignore
-    }
-  }, [profile]);
+    if (!isOfflineSource) return;
+    const freshCurated = getCuratedFallbackRecipes(profile, lang);
+    setOptions(freshCurated);
+    setSelectedRecipe((current) => {
+      if (!current || current.source !== 'pantry') return current;
+      return freshCurated.find((item) => item.id === current.id) ?? current;
+    });
+  }, [lang, isOfflineSource, profile]);
 
   useEffect(() => {
-    if (!loading) {
-      setProgressStep(0);
-      return;
-    }
-    const timer = window.setInterval(() => {
-      setProgressStep((prev) => (prev < 3 ? prev + 1 : prev));
-    }, 1100);
-    return () => window.clearInterval(timer);
-  }, [loading]);
+    window.localStorage.setItem(
+      STORAGE_KEYS.savedRecipes,
+      JSON.stringify(savedRecipes)
+    );
+  }, [savedRecipes]);
 
-  const handleGenerate = async (isRefresh = false) => {
-    setLoading(true);
-    setErrorMessage(null);
-    setProgressStep(1);
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_KEYS.basket, JSON.stringify(basketItems));
+  }, [basketItems]);
+
+  const savedIds = useMemo(
+    () => new Set(savedRecipes.map((r) => r.id)),
+    [savedRecipes]
+  );
+
+  const basketKeys = useMemo(
+    () => new Set(basketItems.map((b) => b.key)),
+    [basketItems]
+  );
+
+  const handleProfileChange = (next: UserProfile) => {
+    setProfile(next);
+    window.localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(next));
+  };
+
+  const handleResetProfile = () => {
+    setProfile(DEFAULT_PROFILE);
+    setIsReturningUser(false);
+    window.localStorage.removeItem(STORAGE_KEYS.profile);
+    showToast(
+      lang === 'bn' ? 'পছন্দ রিসেট করা হয়েছে' : 'Saved profile cleared.'
+    );
+  };
+
+  const scrollToElement = (id: string) => {
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
+  const handleLoadCuratedPantry = () => {
+    setApiError(null);
+    setSelectedRecipe(null);
+    setIsOfflineSource(true);
+    const curated = getCuratedFallbackRecipes(profile, lang);
+    setOptions(curated);
+    scrollToElement('options-section');
+  };
+
+  const handleGenerate = async (avoidPrevious = false) => {
+    setApiError(null);
+    setSelectedRecipe(null);
+    setIsOfflineSource(false);
+    setIsGenerating(true);
+    setProgressPct(14);
+    window.localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(profile));
+    setIsReturningUser(true);
+
+    const progressTimer = window.setInterval(() => {
+      setProgressPct((prev) => (prev >= 88 ? prev : prev + 9));
+    }, 380);
 
     try {
-      const excludeList = isRefresh ? seenTitles : [];
-      const result = await generateValidatedBreakfasts(profile, lang, excludeList);
-      setRecipes(result.options);
-      setUsedFallback(result.usedFallback);
-      setStats(getGuardrailStats());
+      const { options: validatedOptions, usedFallback } =
+        await generateValidatedBreakfasts(
+          profile,
+          lang,
+          avoidPrevious ? options.map((o) => o.title) : []
+        );
 
-      const newTitles = result.options.map((r) => r.title);
-      setSeenTitles((prev) =>
-        isRefresh ? [...prev, ...newTitles].slice(-12) : newTitles
-      );
-    } catch (err) {
-      const msg =
+      setProgressPct(100);
+      setIsOfflineSource(usedFallback);
+      setOptions(validatedOptions);
+      setTimeout(() => {
+        setIsGenerating(false);
+        scrollToElement('options-section');
+      }, 220);
+    } catch (err: unknown) {
+      setIsGenerating(false);
+      setProgressPct(0);
+      setApiError(
         err instanceof Error
           ? err.message
-          : 'Could not reach the live recipe service.';
-      setErrorMessage(msg);
+          : 'Unable to reach the recipe service right now.'
+      );
     } finally {
-      setLoading(false);
+      window.clearInterval(progressTimer);
     }
   };
 
-  const progressLabels = isBn
-    ? [
-        'প্রোফাইল ও স্বাস্থ্য নির্দেশিকা যাচাই হচ্ছে...',
-        'AI শেফ ৩টি সুষম রেসিপি তৈরি করছে...',
-        'ক্যালোরি ও নিষিদ্ধ উপাদান পরীক্ষা হচ্ছে...',
-        'চূড়ান্ত সকালের মেনু প্রস্তুত হচ্ছে...',
-      ]
-    : [
-        'Checking life-stage & WHO/ICMR-NIN nutrition rules...',
-        'Crafting 3 tailored breakfast dishes...',
-        'Running dietary & macro safety guardrails...',
-        'Finalizing your morning plate...',
-      ];
+  const handleToggleSave = (recipe: RecipeOption) => {
+    setSavedRecipes((prev) => {
+      const exists = prev.some((r) => r.id === recipe.id);
+      if (exists) {
+        showToast(
+          lang === 'bn'
+            ? 'সংরক্ষিত তালিকা থেকে সরানো হয়েছে'
+            : 'Removed from saved recipes.'
+        );
+        return prev.filter((r) => r.id !== recipe.id);
+      }
+      showToast(
+        lang === 'bn'
+          ? 'রেসিপিটি সংরক্ষণ করা হয়েছে'
+          : 'Saved to your Morning Cookbook.'
+      );
+      return [{ ...recipe, savedAt: Date.now() }, ...prev];
+    });
+  };
 
-  const apiBadgeText =
+  const handleToggleBasketItem = (item: BasketItem) => {
+    setBasketItems((prev) => {
+      const exists = prev.some((b) => b.key === item.key);
+      if (exists) {
+        showToast(
+          lang === 'bn' ? 'ঝুড়ি থেকে সরানো হয়েছে' : 'Removed from basket.'
+        );
+        return prev.filter((b) => b.key !== item.key);
+      }
+      showToast(
+        lang === 'bn' ? 'বাজারের ঝুড়িতে যোগ হয়েছে' : 'Added to Morning Basket.'
+      );
+      return [...prev, item];
+    });
+  };
+
+  const handleAddAllMissing = (items: BasketItem[]) => {
+    setBasketItems((prev) => {
+      const existingKeys = new Set(prev.map((i) => i.key));
+      const fresh = items.filter((i) => !existingKeys.has(i.key));
+      if (fresh.length === 0) {
+        showToast(
+          lang === 'bn'
+            ? 'সব উপকরণ ইতিমধ্যেই ঝুড়িতে আছে'
+            : 'All missing items are already in your basket.'
+        );
+        return prev;
+      }
+      showToast(
+        lang === 'bn'
+          ? `${fresh.length}টি উপকরণ ঝুড়িতে যোগ হয়েছে`
+          : `Added ${fresh.length} items to your Morning Basket.`
+      );
+      return [...prev, ...fresh];
+    });
+  };
+
+  const handleCopyBasket = async () => {
+    if (basketItems.length === 0) return;
+    const header =
+      lang === 'bn'
+        ? 'NutriDawn সকালের বাজারের তালিকা:'
+        : 'NutriDawn Morning Grocery List:';
+    const lines = basketItems.map(
+      (i) => `• ${i.displayName} (${i.quantity}) — [${i.englishSearchQuery}]`
+    );
+    const text = `${header}\n${lines.join('\n')}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(t(lang, 'basketCopiedToast'));
+    } catch {
+      showToast(
+        lang === 'bn'
+          ? 'ক্লিপবোর্ডে কপি করা সম্ভব হয়নি'
+          : 'Could not access clipboard in this browser.'
+      );
+    }
+  };
+
+  const handleSelectRecipe = (recipe: RecipeOption) => {
+    setSelectedRecipe(recipe);
+    setServings(1);
+    setSavedOpen(false);
+    scrollToElement('recipe-detail-section');
+  };
+
+  const handleNavigate = (section: 'planner' | 'ideas') => {
+    if (section === 'planner') {
+      setSelectedRecipe(null);
+      scrollToElement('planner-section');
+      return;
+    }
+    if (options.length === 0) {
+      handleLoadCuratedPantry();
+      return;
+    }
+    setSelectedRecipe(null);
+    scrollToElement('options-section');
+  };
+
+  const apiBadgeLabel =
     apiSettings.mode === 'gemini_byok'
       ? 'Gemini'
       : apiSettings.mode === 'groq_byok'
@@ -159,638 +307,259 @@ export function App() {
       : 'API';
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50/70 via-amber-50/30 to-slate-50 text-slate-800 flex flex-col">
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-emerald-100 shadow-2xs">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-sm">
-              <ChefHat className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-extrabold tracking-tight text-emerald-950">
-                  NutriDawn
-                </h1>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                  <ShieldCheck className="w-3 h-3" />
-                  WHO · IMA · ICMR-NIN
-                </span>
-              </div>
-              <p className="text-xs text-slate-500">
-                {isBn
-                  ? 'আপনার স্বাস্থ্যের উপযোগী সহজ ও পুষ্টিকর সকালের জলখাবার'
-                  : 'Smart, Simple Breakfasts Tailored to Your Health'}
-              </p>
-            </div>
-          </div>
+    <div
+      className={`min-h-screen flex flex-col bg-[#fff8f7] text-[#2d0b10] ${
+        lang === 'bn' ? 'lang-bn' : ''
+      }`}
+    >
+      <Header
+        lang={lang}
+        onSelectLanguage={setLang}
+        hasOptions={options.length > 0}
+        savedCount={savedRecipes.length}
+        basketCount={basketItems.length}
+        onNavigateSection={handleNavigate}
+        onOpenSaved={() => setSavedOpen(true)}
+        onOpenBasket={() => setBasketOpen(true)}
+        onOpenMethodology={() => setMethodologyOpen(true)}
+      />
 
-          {/* Right Controls: Key API Button + Language Switcher */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsApiModalOpen(true)}
-              title={isBn ? 'API কী ও ইঞ্জিন সেটিংস' : 'API Key & Engine Settings'}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-amber-300 bg-amber-50/80 text-amber-900 hover:bg-amber-100 shadow-2xs transition cursor-pointer"
-            >
-              <Key className="w-3.5 h-3.5 text-amber-600" />
-              <span>{apiBadgeText}</span>
-            </button>
+      {/* Compact Key-Icon API Settings Bar aligned with NutriDawn Editorial Theme */}
+      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-2.5 flex justify-end">
+        <button
+          type="button"
+          onClick={() => setApiModalOpen(true)}
+          title={
+            lang === 'bn'
+              ? 'API কী ও AI ইঞ্জিন পরিবর্তন করুন'
+              : 'Configure AI Engine & API Key'
+          }
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#e2bfb8] text-xs font-bold text-[#ae2818] hover:bg-[#ffe9e9] hover:border-[#ae2818] shadow-2xs transition-colors cursor-pointer"
+        >
+          <Key className="w-3.5 h-3.5 text-[#ae2818]" />
+          <span>
+            {lang === 'bn' ? `API ইঞ্জিন: ${apiBadgeLabel}` : `AI Engine: ${apiBadgeLabel}`}
+          </span>
+        </button>
+      </div>
 
-            <div className="inline-flex rounded-full border border-emerald-200 bg-emerald-50/60 p-0.5">
-              <button
-                type="button"
-                onClick={() => setLang('en')}
-                className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
-                  lang === 'en'
-                    ? 'bg-emerald-700 text-white shadow-2xs'
-                    : 'text-emerald-900 hover:bg-emerald-100/70'
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => setLang('bn')}
-                className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
-                  lang === 'bn'
-                    ? 'bg-emerald-700 text-white shadow-2xs'
-                    : 'text-emerald-900 hover:bg-emerald-100/70'
-                }`}
-              >
-                বাংলা
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
-        {/* Preference & Profile Form Card */}
-        <section className="bg-white rounded-2xl border border-emerald-100 shadow-sm p-5 sm:p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div className="flex items-center gap-2">
-              <HeartPulse className="w-5 h-5 text-emerald-600" />
-              <h2 className="text-base font-bold text-slate-900">
-                {isBn
-                  ? 'আপনার সকালের খাবারের পছন্দ ও স্বাস্থ্য প্রোফাইল'
-                  : 'Personalize Your Morning Plate'}
-              </h2>
-            </div>
-            <span className="text-xs text-slate-500">
-              {isBn
-                ? `যাচাইকৃত প্ল্যান: ${stats.totalGenerations}`
-                : `Verified Plans Generated: ${stats.totalGenerations}`}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {/* Age Group */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {isBn ? 'বয়স স্তর (Life Stage)' : 'Age / Life Stage'}
-              </label>
-              <select
-                value={profile.ageGroup}
-                onChange={(e) =>
-                  setProfile({ ...profile, ageGroup: e.target.value as AgeGroup })
-                }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none"
-              >
-                <option value="kids">
-                  {isBn ? 'শিশু (৫–১২ বছর)' : 'Kids (5–12 yrs)'}
-                </option>
-                <option value="teen">
-                  {isBn ? 'কিশোর-কিশোরী (১৩–১৯ বছর)' : 'Teen (13–19 yrs)'}
-                </option>
-                <option value="young_adult">
-                  {isBn ? 'তরুণ প্রাপ্তবয়স্ক (২০–৩৫ বছর)' : 'Young Adult (20–35 yrs)'}
-                </option>
-                <option value="adult">
-                  {isBn ? 'প্রাপ্তবয়স্ক (৩৬–৫৯ বছর)' : 'Adult (36–59 yrs)'}
-                </option>
-                <option value="senior">
-                  {isBn ? 'প্রবীণ নাগরিক (৬০+ বছর)' : 'Senior (60+ yrs)'}
-                </option>
-              </select>
-            </div>
-
-            {/* Gender */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {isBn ? 'লিঙ্গ ভিত্তিক পুষ্টি' : 'Nutritional Focus'}
-              </label>
-              <select
-                value={profile.gender}
-                onChange={(e) =>
-                  setProfile({ ...profile, gender: e.target.value as Gender })
-                }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none"
-              >
-                <option value="neutral">
-                  {isBn ? 'সাধারণ সুষম পুষ্টি' : 'Balanced General Focus'}
-                </option>
-                <option value="female">
-                  {isBn ? 'নারী (আয়রন ও ক্যালসিয়াম)' : 'Female (Iron, Folate & Calcium)'}
-                </option>
-                <option value="male">
-                  {isBn ? 'পুরুষ (প্রোটিন ও জিঙ্ক)' : 'Male (Lean Protein & Zinc)'}
-                </option>
-              </select>
-            </div>
-
-            {/* Health Condition */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {isBn ? 'স্বাস্থ্য ও ডায়েট কেয়ার' : 'Health & Wellness Care'}
-              </label>
-              <select
-                value={profile.healthCondition}
-                onChange={(e) =>
-                  setProfile({
-                    ...profile,
-                    healthCondition: e.target.value as HealthCondition,
-                  })
-                }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none"
-              >
-                <option value="none">
-                  {isBn ? 'দৈনন্দিন সুস্থতা (Everyday)' : 'Everyday Balanced Wellness'}
-                </option>
-                <option value="diabetes">
-                  {isBn ? 'সুগার নিয়ন্ত্রণ (Low-GI / চিনি বর্জিত)' : 'Gentle on Blood Sugar (Low-GI)'}
-                </option>
-                <option value="hypertension">
-                  {isBn ? 'রক্তচাপ ও হার্ট কেয়ার (Low-Salt)' : 'Heart & BP Care (Low-Salt)'}
-                </option>
-                <option value="acidity">
-                  {isBn ? 'সহজপাচ্য ও অ্যাসিডিটি মুক্ত' : 'Light & Easy on Digestion'}
-                </option>
-                <option value="hormonal">
-                  {isBn ? 'থাইরয়েড ও হরমোন ভারসাম্য' : 'Hormonal & Thyroid Balance'}
-                </option>
-                <option value="weight_energy">
-                  {isBn ? 'ওজন নিয়ন্ত্রণ ও দীর্ঘস্থায়ী শক্তি' : 'Weight & Steady Energy'}
-                </option>
-              </select>
-            </div>
-
-            {/* Cuisine */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {isBn ? 'রান্নার ধরন (Cuisine)' : 'Preferred Cuisine'}
-              </label>
-              <select
-                value={profile.cuisine}
-                onChange={(e) =>
-                  setProfile({ ...profile, cuisine: e.target.value as CuisineType })
-                }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none"
-              >
-                <option value="bengali">
-                  {isBn ? 'বাঙালি ঘরোয়া জলখাবার' : 'Bengali Home-Style'}
-                </option>
-                <option value="indian">
-                  {isBn ? 'ভারতীয় চটজলদি' : 'Pan-Indian Quick'}
-                </option>
-                <option value="continental">
-                  {isBn ? 'কন্টিনেন্টাল হালকা' : 'Continental Light'}
-                </option>
-                <option value="mix">
-                  {isBn ? 'মিক্স (বাঙালি + ভারতীয় + কন্টিনেন্টাল)' : 'Chef Mix (All Cuisines)'}
-                </option>
-              </select>
-            </div>
-
-            {/* Diet Type */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {isBn ? 'খাদ্যাভ্যাস (Diet Type)' : 'Dietary Preference'}
-              </label>
-              <select
-                value={profile.dietType}
-                onChange={(e) =>
-                  setProfile({ ...profile, dietType: e.target.value as DietType })
-                }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none"
-              >
-                <option value="vegetarian">
-                  {isBn ? 'নিরামিষ (Vegetarian)' : 'Vegetarian (No Egg/Meat/Fish)'}
-                </option>
-                <option value="eggetarian">
-                  {isBn ? 'ডিমসহ নিরামিষ (Eggetarian)' : 'Eggetarian (Veg + Eggs)'}
-                </option>
-                <option value="non_vegetarian">
-                  {isBn ? 'আমিষ (Non-Vegetarian)' : 'Non-Vegetarian'}
-                </option>
-                <option value="vegan">
-                  {isBn ? 'ভেগান (দুধ ও ডিম বর্জিত)' : 'Vegan (100% Plant-Based)'}
-                </option>
-              </select>
-            </div>
-
-            {/* Max Prep Time */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {isBn ? 'প্রস্তুতির সময়' : 'Max Preparation Time'}
-              </label>
-              <select
-                value={profile.maxPrepMinutes}
-                onChange={(e) =>
-                  setProfile({
-                    ...profile,
-                    maxPrepMinutes: Number(e.target.value),
-                  })
-                }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none"
-              >
-                <option value={5}>
-                  {isBn ? '৫ মিনিট (চটজলদি)' : '5 Mins (Express No-Cook / Quick)'}
-                </option>
-                <option value={15}>
-                  {isBn ? '১৫ মিনিটের মধ্যে' : 'Up to 15 Mins (Weekday Quick)'}
-                </option>
-                <option value={25}>
-                  {isBn ? '২৫ মিনিটের মধ্যে' : 'Up to 25 Mins (Relaxed Morning)'}
-                </option>
-                <option value={0}>
-                  {isBn ? 'ছুটির দিন (সময়ের সীমা নেই)' : 'Weekend Special (No Time Limit)'}
-                </option>
-              </select>
-            </div>
-          </div>
-
-          {/* Pantry / Custom Ingredients Input */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              {isBn
-                ? 'ঘরে থাকা উপকরণ (ঐচ্ছিক — যেমন: রাঙা আলু, ওটস, ছাতু, পনির)'
-                : 'Pantry Ingredients on Hand (Optional — e.g., sweet potato, oats, paneer, chira)'}
-            </label>
-            <input
-              type="text"
-              value={profile.pantryInput}
-              onChange={(e) =>
-                setProfile({ ...profile, pantryInput: e.target.value })
-              }
-              placeholder={
-                isBn
-                  ? 'উপকরণের নাম লিখুন — ৩টি রেসিপিতেই এটি ব্যবহার করা হবে...'
-                  : 'Type ingredients you want featured in all 3 generated recipes...'
-              }
-              className="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-800 focus:bg-white focus:border-emerald-600 focus:outline-none"
+      <main className="flex-1 w-full">
+        {!selectedRecipe ? (
+          <>
+            <HeroSection
+              lang={lang}
+              onStartPlanning={() => scrollToElement('planner-section')}
+              onQuickPantry={handleLoadCuratedPantry}
             />
-          </div>
 
-          {/* Primary Action Button */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <button
-              type="button"
-              onClick={() => handleGenerate(false)}
-              disabled={loading}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 disabled:opacity-60 shadow-md transition cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-amber-200" />
-              <span>
-                {loading
-                  ? isBn
-                    ? 'মেনু তৈরি হচ্ছে...'
-                    : 'Crafting Morning Plan...'
-                  : isBn
-                  ? 'সকালের মেনু তৈরি করুন'
-                  : 'Generate Morning Plan'}
-              </span>
-            </button>
+            <PreferenceStudio
+              lang={lang}
+              profile={profile}
+              isReturningUser={isReturningUser}
+              isGenerating={isGenerating}
+              onChangeProfile={handleProfileChange}
+              onResetProfile={handleResetProfile}
+              onGenerate={() => handleGenerate(false)}
+              onOpenMethodology={() => setMethodologyOpen(true)}
+            />
 
-            {recipes.length > 0 && !loading && (
-              <button
-                type="button"
-                onClick={() => handleGenerate(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>
-                  {isBn ? 'নতুন ৩টি বিকল্প দেখুন' : 'Generate 3 Fresh Ideas'}
-                </span>
-              </button>
+            {/* Custom Kitchenware & Simmering Pot Loader */}
+            {isGenerating && (
+              <KitchenLoader lang={lang} progressPct={progressPct} />
             )}
-          </div>
 
-          {/* Loading Progress Indicator */}
-          {loading && (
-            <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-emerald-900">
-                <span>{progressLabels[progressStep]}</span>
-                <span>{Math.min(100, (progressStep + 1) * 25)}%</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-emerald-200 overflow-hidden">
-                <div
-                  className="h-full bg-emerald-600 transition-all duration-500"
-                  style={{ width: `${Math.min(100, (progressStep + 1) * 25)}%` }}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Error Banner */}
-          {errorMessage && (
-            <div className="rounded-xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3 text-rose-900">
-              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-              <div className="text-xs space-y-1">
-                <p className="font-bold">
-                  {isBn
-                    ? 'লাইভ রেসিপি সার্ভিসে সংযোগ করা যায়নি'
-                    : 'Could not reach the live recipe service'}
-                </p>
-                <p className="font-mono text-[11px] break-all">{errorMessage}</p>
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* Generated Recipe Results */}
-        {recipes.length > 0 && (
-          <section className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full ${
-                    usedFallback
-                      ? 'bg-amber-100 text-amber-900'
-                      : 'bg-emerald-100 text-emerald-900'
-                  }`}
-                >
-                  {usedFallback ? (
-                    <>
-                      <Leaf className="w-3.5 h-3.5" />
-                      {isBn ? 'অফলাইন প্যান্ট্রি ক্লাসিকস' : 'Offline Pantry Classics'}
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
-                      {isBn ? 'AI-সাজানো সকালের পদ' : 'AI-Curated Morning Ideas'}
-                    </>
-                  )}
-                </span>
-
-                <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  {isBn ? 'গার্ডরেল যাচাইকৃত' : 'Guardrail Verified'}
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {recipes.map((recipe) => (
-                <article
-                  key={recipe.id}
-                  className="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden"
-                >
-                  <div className="p-5 space-y-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100/80 text-amber-900">
-                        {recipe.categoryTag}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
-                        <Clock className="w-3.5 h-3.5 text-emerald-600" />
-                        {recipe.prepMinutes} {isBn ? 'মিনিট' : 'min'}
-                      </span>
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-extrabold text-slate-900 leading-snug">
-                        {recipe.title}
+            {/* Clear Error Banner with Retry + Curated Offline Fallback */}
+            {apiError && !isGenerating && (
+              <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+                <div className="bg-white border border-[#a33948]/45 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+                  <div className="flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-[#ae2818] shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-bold text-[#2d0b10]">
+                        {t(lang, 'errorTitle')}
                       </h3>
-                      <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                        {recipe.subtitle}
+                      <p className="text-xs sm:text-sm text-[#4f3733]">
+                        {apiError}
                       </p>
                     </div>
-
-                    {/* Macro Strip */}
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
-                      <span className="inline-flex items-center gap-1 text-orange-700">
-                        <Flame className="w-3.5 h-3.5" />
-                        {recipe.calories} kcal
-                      </span>
-                      <span>·</span>
-                      <span>
-                        {recipe.proteinGrams}g {isBn ? 'প্রোটিন' : 'Protein'}
-                      </span>
-                      <span>·</span>
-                      <span className="text-emerald-700">{recipe.glycemicTag}</span>
-                    </div>
-
-                    {/* Verified Badge */}
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                      <span>
-                        {recipe.source === 'ai'
-                          ? isBn
-                            ? 'নিরাপদ ও ম্যাক্রো-পরীক্ষিত'
-                            : 'Verified Safe & Macro-Checked'
-                          : isBn
-                          ? 'অফলাইন প্যান্ট্রি ক্লাসিক'
-                          : 'Offline Pantry Classic'}
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-slate-600 bg-emerald-50/50 rounded-xl p-3 border border-emerald-100/70">
-                      {recipe.healthRationale}
-                    </p>
                   </div>
-
-                  <div className="px-5 pb-5">
+                  <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                     <button
                       type="button"
-                      onClick={() => setSelectedRecipe(recipe)}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition cursor-pointer"
+                      onClick={() => handleGenerate(false)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg nd-btn-sunrise text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer"
                     >
-                      <Utensils className="w-3.5 h-3.5" />
-                      <span>
-                        {isBn ? 'রেসিপি ও উপকরণ দেখুন' : 'Cook This Dish'}
-                      </span>
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      <span>{t(lang, 'errorRetryBtn')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleLoadCuratedPantry}
+                      className="inline-flex items-center px-4 py-2 rounded-lg bg-[#ffe9e9] border border-[#e2bfb8] text-xs sm:text-sm font-semibold text-[#ae2818] hover:bg-[#ffe1e2] transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      {t(lang, 'useOfflineBtn')}
                     </button>
                   </div>
-                </article>
-              ))}
-            </div>
-          </section>
+                </div>
+              </section>
+            )}
+
+            {/* Stage A: Morning Ideas or Curated Pantry Classics */}
+            {!isGenerating && options.length > 0 && (
+              <OptionsGrid
+                lang={lang}
+                options={options}
+                isOfflineSource={isOfflineSource}
+                savedIds={savedIds}
+                isRefreshing={isGenerating}
+                onSelectRecipe={handleSelectRecipe}
+                onToggleSave={handleToggleSave}
+                onRefresh={() =>
+                  isOfflineSource
+                    ? handleLoadCuratedPantry()
+                    : handleGenerate(true)
+                }
+              />
+            )}
+          </>
+        ) : (
+          <RecipeDetail
+            lang={lang}
+            recipe={selectedRecipe}
+            servings={servings}
+            isSaved={savedIds.has(selectedRecipe.id)}
+            basketKeys={basketKeys}
+            onChangeServings={setServings}
+            onBack={() => {
+              setSelectedRecipe(null);
+              scrollToElement('options-section');
+            }}
+            onToggleSave={handleToggleSave}
+            onToggleBasketItem={handleToggleBasketItem}
+            onAddAllMissingToBasket={handleAddAllMissing}
+            onOpenBasket={() => setBasketOpen(true)}
+            onOpenCookMode={() => setCookModeOpen(true)}
+            onOpenShareCard={() => setShareOpen(true)}
+          />
         )}
       </main>
 
-      {/* Recipe Detail Modal */}
-      {selectedRecipe && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-emerald-100">
-            <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-emerald-800 text-white">
-              <div>
-                <span className="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">
-                  {selectedRecipe.categoryTag} · {selectedRecipe.prepMinutes}{' '}
-                  {isBn ? 'মিনিট' : 'min'}
-                </span>
-                <h3 className="text-lg font-extrabold">{selectedRecipe.title}</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedRecipe(null)}
-                className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15"
-              >
-                <X className="w-5 h-5" />
-              </button>
+      {/* Editorial Footer with NutriDawn Logo & Methodology / Disclaimer Modal Link */}
+      <footer className="border-t border-[#e2bfb8] bg-[#fff0f0] mt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <p className="text-xs text-[#4f3733] leading-relaxed max-w-3xl">
+              {t(lang, 'clinicalAlignment')}
+            </p>
+            <button
+              type="button"
+              onClick={() => setMethodologyOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-[#e2bfb8] text-xs font-bold text-[#ae2818] hover:border-[#ae2818] hover:bg-[#ffe9e9] transition-colors whitespace-nowrap shrink-0 self-start md:self-auto cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>{t(lang, 'methodologyLinkLabel')}</span>
+            </button>
+          </div>
+          <div className="pt-3 border-t border-[#e2bfb8]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#4f3733]">
+            <div className="inline-flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-full bg-white overflow-hidden border border-[#e2bfb8] flex items-center justify-center shrink-0">
+                <img
+                  src={NUTRIDAWN_LOGO_URL}
+                  alt="NutriDawn Logo"
+                  className="w-full h-full object-cover scale-[1.26]"
+                />
+              </span>
+              <span className="font-bold text-[#ae2818]">
+                {t(lang, 'footerCredit')}
+              </span>
             </div>
-
-            <div className="p-6 space-y-5">
-              {/* Macros Summary */}
-              <div className="grid grid-cols-4 gap-2 text-center">
-                <div className="rounded-xl bg-orange-50 p-2.5 border border-orange-100">
-                  <div className="text-xs text-slate-500">
-                    {isBn ? 'ক্যালোরি' : 'Calories'}
-                  </div>
-                  <div className="text-sm font-extrabold text-orange-800">
-                    {selectedRecipe.calories} kcal
-                  </div>
-                </div>
-                <div className="rounded-xl bg-emerald-50 p-2.5 border border-emerald-100">
-                  <div className="text-xs text-slate-500">
-                    {isBn ? 'প্রোটিন' : 'Protein'}
-                  </div>
-                  <div className="text-sm font-extrabold text-emerald-800">
-                    {selectedRecipe.proteinGrams}g
-                  </div>
-                </div>
-                <div className="rounded-xl bg-amber-50 p-2.5 border border-amber-100">
-                  <div className="text-xs text-slate-500">
-                    {isBn ? 'কার্বস' : 'Carbs'}
-                  </div>
-                  <div className="text-sm font-extrabold text-amber-800">
-                    {selectedRecipe.carbsGrams}g
-                  </div>
-                </div>
-                <div className="rounded-xl bg-sky-50 p-2.5 border border-sky-100">
-                  <div className="text-xs text-slate-500">
-                    {isBn ? 'ফ্যাট' : 'Fat'}
-                  </div>
-                  <div className="text-sm font-extrabold text-sky-800">
-                    {selectedRecipe.fatGrams}g
-                  </div>
-                </div>
-              </div>
-
-              {/* Smart Pantry Swap */}
-              <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-3.5 text-xs space-y-1">
-                <div className="font-bold text-amber-950">
-                  {isBn ? 'স্মার্ট স্বাস্থ্যকর বিকল্প:' : 'Smart Healthy Swap:'}{' '}
-                  <span className="line-through text-slate-500">
-                    {selectedRecipe.pantrySwap.original}
-                  </span>{' '}
-                  →{' '}
-                  <span className="text-emerald-800">
-                    {selectedRecipe.pantrySwap.replacement}
-                  </span>
-                </div>
-                <p className="text-slate-700">{selectedRecipe.pantrySwap.impactNote}</p>
-              </div>
-
-              {/* Ingredients + Quick Commerce Links */}
-              <div>
-                <h4 className="text-sm font-bold text-slate-900 mb-2.5 flex items-center gap-1.5">
-                  <ShoppingBag className="w-4 h-4 text-emerald-600" />
-                  <span>{isBn ? 'প্রয়োজনীয় উপকরণ' : 'Ingredients'}</span>
-                </h4>
-                <ul className="space-y-2">
-                  {selectedRecipe.ingredients.map((ing, idx) => {
-                    const q = encodeURIComponent(ing.englishSearchQuery);
-                    return (
-                      <li
-                        key={idx}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-2 border border-slate-200/70 text-xs"
-                      >
-                        <div>
-                          <span className="font-bold text-slate-900">
-                            {ing.quantity}
-                          </span>{' '}
-                          <span className="text-slate-800">{ing.displayName}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 text-[11px]">
-                          <a
-                            href={`https://blinkit.com/s/?q=${q}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="px-2 py-0.5 rounded-md bg-yellow-100 text-yellow-900 font-semibold hover:bg-yellow-200"
-                          >
-                            Blinkit
-                          </a>
-                          <a
-                            href={`https://www.zeptonow.com/search?query=${q}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 font-semibold hover:bg-purple-200"
-                          >
-                            Zepto
-                          </a>
-                          <a
-                            href={`https://www.swiggy.com/instamart/search?custom_back=true&query=${q}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="px-2 py-0.5 rounded-md bg-orange-100 text-orange-900 font-semibold hover:bg-orange-200"
-                          >
-                            Instamart
-                          </a>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-
-              {/* Preparation Steps */}
-              <div>
-                <h4 className="text-sm font-bold text-slate-900 mb-2.5 flex items-center gap-1.5">
-                  <BookOpen className="w-4 h-4 text-emerald-600" />
-                  <span>{isBn ? 'প্রস্তুত প্রণালী' : 'Step-by-Step Method'}</span>
-                </h4>
-                <ol className="space-y-2 list-decimal list-inside text-xs text-slate-700 leading-relaxed">
-                  {selectedRecipe.steps.map((step, idx) => (
-                    <li
-                      key={idx}
-                      className="rounded-xl bg-white p-3 border border-slate-200/80"
-                    >
-                      {step}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </div>
+            <span className="text-[#8e706b] font-medium">
+              WHO · IMA · ICMR–NIN Dietary Alignment
+            </span>
           </div>
         </div>
+      </footer>
+
+      {/* Modals & Drawers */}
+      {cookModeOpen && selectedRecipe && (
+        <CookModeModal
+          lang={lang}
+          recipe={selectedRecipe}
+          servings={servings}
+          onClose={() => setCookModeOpen(false)}
+        />
       )}
 
-      {/* 3-Option API Settings Modal */}
+      {basketOpen && (
+        <BasketModal
+          lang={lang}
+          items={basketItems}
+          onRemoveItem={(key) =>
+            setBasketItems((prev) => prev.filter((i) => i.key !== key))
+          }
+          onClearAll={() => {
+            setBasketItems([]);
+            showToast(
+              lang === 'bn' ? 'ঝুড়ি খালি করা হয়েছে' : 'Morning Basket cleared.'
+            );
+          }}
+          onCopyList={handleCopyBasket}
+          onClose={() => setBasketOpen(false)}
+        />
+      )}
+
+      {shareOpen && selectedRecipe && (
+        <ShareCardModal
+          lang={lang}
+          recipe={selectedRecipe}
+          servings={servings}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
+
+      {savedOpen && (
+        <SavedRecipesDrawer
+          lang={lang}
+          recipes={savedRecipes}
+          onOpenRecipe={handleSelectRecipe}
+          onRemoveRecipe={(id) =>
+            setSavedRecipes((prev) => prev.filter((r) => r.id !== id))
+          }
+          onClose={() => setSavedOpen(false)}
+        />
+      )}
+
+      {methodologyOpen && (
+        <MethodologyModal
+          lang={lang}
+          onClose={() => setMethodologyOpen(false)}
+        />
+      )}
+
       <ApiSettingsModal
-        isOpen={isApiModalOpen}
-        onClose={() => setIsApiModalOpen(false)}
+        isOpen={apiModalOpen}
+        onClose={() => setApiModalOpen(false)}
         lang={lang}
-        onSettingsSaved={(updated) => setApiSettings(updated)}
+        onSettingsSaved={(updated) => {
+          setApiSettings(updated);
+          showToast(
+            lang === 'bn'
+              ? 'API সেটিংস সংরক্ষিত হয়েছে'
+              : 'API settings saved.'
+          );
+        }}
       />
 
-      {/* Footer Attribution */}
-      <footer className="border-t border-emerald-100 bg-white py-4 px-4 text-center text-xs text-slate-500">
-        <p className="font-semibold text-slate-700">
-          Designed &amp; Created by: Dr. Joydip Chandra, BRSC
-        </p>
-        <p className="text-[11px] mt-0.5">
-          {isBn
-            ? 'পুষ্টি ও স্বাস্থ্য নির্দেশিকা: WHO, IMA এবং ICMR-NIN অনুসরণে প্রস্তুত'
-            : 'Aligned with WHO, IMA & ICMR-NIN Morning Dietary Guidelines'}
-        </p>
-      </footer>
+      {/* Subtle Toast Feedback */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[#2d0b10] text-[#fff8f7] text-xs sm:text-sm font-medium shadow-lg"
+        >
+          {toast}
+        </div>
+      )}
     </div>
   );
 }
-
-export default App;

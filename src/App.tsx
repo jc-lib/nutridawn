@@ -24,6 +24,7 @@ import { BasketModal } from './components/BasketModal';
 import { ShareCardModal } from './components/ShareCardModal';
 import { SavedRecipesDrawer } from './components/SavedRecipesDrawer';
 import { MethodologyModal } from './components/MethodologyModal';
+import { generateValidatedBreakfasts } from './services/recipeService';
 
 function loadJson<T>(key: string, fallback: T): T {
   try {
@@ -126,7 +127,9 @@ export default function App() {
     setProfile(DEFAULT_PROFILE);
     setIsReturningUser(false);
     window.localStorage.removeItem(STORAGE_KEYS.profile);
-    showToast(lang === 'bn' ? 'পছন্দ রিসেট করা হয়েছে' : 'Saved profile cleared.');
+    showToast(
+      lang === 'bn' ? 'পছন্দ রিসেট করা হয়েছে' : 'Saved profile cleared.'
+    );
   };
 
   const scrollToElement = (id: string) => {
@@ -159,31 +162,16 @@ export default function App() {
     }, 380);
 
     try {
-      const res = await fetch('/api/breakfasts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...profile,
-          language: lang,
-          excludeTitles: avoidPrevious ? options.map((o) => o.title) : [],
-        }),
-      });
-
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(
-          typeof data?.error === 'string'
-            ? data.error
-            : `Request failed (${res.status})`
+      const { options: validatedOptions, usedFallback } =
+        await generateValidatedBreakfasts(
+          profile,
+          lang,
+          avoidPrevious ? options.map((o) => o.title) : []
         );
-      }
-
-      if (!Array.isArray(data?.options) || data.options.length === 0) {
-        throw new Error('No recipes were returned. Please try again.');
-      }
 
       setProgressPct(100);
-      setOptions(data.options as RecipeOption[]);
+      setIsOfflineSource(usedFallback);
+      setOptions(validatedOptions);
       setTimeout(() => {
         setIsGenerating(false);
         scrollToElement('options-section');
@@ -207,14 +195,14 @@ export default function App() {
       if (exists) {
         showToast(
           lang === 'bn'
-            ? 'সংরক্ষিত তালিকা থেকে সরানো হয়েছে'
+            ? 'সংরক্ষিত তালিকা থেকে সরানো হয়েছে'
             : 'Removed from saved recipes.'
         );
         return prev.filter((r) => r.id !== recipe.id);
       }
       showToast(
         lang === 'bn'
-          ? 'রেসিপিটি সংরক্ষণ করা হয়েছে'
+          ? 'রেসিপিটি সংরক্ষণ করা হয়েছে'
           : 'Saved to your Morning Cookbook.'
       );
       return [{ ...recipe, savedAt: Date.now() }, ...prev];
@@ -226,12 +214,12 @@ export default function App() {
       const exists = prev.some((b) => b.key === item.key);
       if (exists) {
         showToast(
-          lang === 'bn' ? 'ঝুড়ি থেকে সরানো হয়েছে' : 'Removed from basket.'
+          lang === 'bn' ? 'ঝুড়ি থেকে সরানো হয়েছে' : 'Removed from basket.'
         );
         return prev.filter((b) => b.key !== item.key);
       }
       showToast(
-        lang === 'bn' ? 'বাজারের ঝুড়িতে যোগ হয়েছে' : 'Added to Morning Basket.'
+        lang === 'bn' ? 'বাজারের ঝুড়িতে যোগ হয়েছে' : 'Added to Morning Basket.'
       );
       return [...prev, item];
     });
@@ -251,7 +239,7 @@ export default function App() {
       }
       showToast(
         lang === 'bn'
-          ? `${fresh.length}টি উপকরণ ঝুড়িতে যোগ হয়েছে`
+          ? `${fresh.length}টি উপকরণ ঝুড়িতে যোগ হয়েছে`
           : `Added ${fresh.length} items to your Morning Basket.`
       );
       return [...prev, ...fresh];
@@ -274,7 +262,7 @@ export default function App() {
     } catch {
       showToast(
         lang === 'bn'
-          ? 'ক্লিপবোর্ডে কপি করা সম্ভব হয়নি'
+          ? 'ক্লিপবোর্ডে কপি করা সম্ভব হয়নি'
           : 'Could not access clipboard in this browser.'
       );
     }
@@ -476,7 +464,7 @@ export default function App() {
           onClearAll={() => {
             setBasketItems([]);
             showToast(
-              lang === 'bn' ? 'ঝুড়ি খালি করা হয়েছে' : 'Morning Basket cleared.'
+              lang === 'bn' ? 'ঝুড়ি খালি করা হয়েছে' : 'Morning Basket cleared.'
             );
           }}
           onCopyList={handleCopyBasket}

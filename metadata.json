@@ -1,0 +1,8 @@
+{
+  "name": "NutriDawn",
+  "description": "Bilingual personalized healthy breakfast planner with tailored nutrition guidance, interactive cook mode, pantry-aisle grocery basket, and shareable recipe cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

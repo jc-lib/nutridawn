@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Bookmark, RefreshCw } from 'lucide-react';
+import { ArrowRight, Bookmark, RefreshCw, ShieldCheck } from 'lucide-react';
 import type { Language, RecipeOption } from '../types/nutridawn';
 import { resolveDishImage } from '../data/config';
 import { t } from '../data/i18n';
@@ -93,9 +93,20 @@ function DishCard({
               {recipe.glycemicTag}
             </span>
           </div>
+
+          {recipe.guardrailVerified && (
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#eef9f1] border border-[#b7e1c4] text-[11px] font-semibold text-[#1b6b38]">
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {lang === 'bn'
+                  ? 'নিরাপদ ও ক্যালোরি যাচাইকৃত'
+                  : 'Verified Safe & Macro-Checked'}
+              </span>
+            </div>
+          )}
         </div>
 
-        {/* Actions (Print removed) */}
+        {/* Actions */}
         <div className="flex items-center gap-2 pt-1">
           <button
             type="button"
@@ -189,13 +200,13 @@ export function OptionsGrid({
         )}
       </div>
 
-      {/* Filter bar for Curated Pantry Classics — without count numbers */}
+      {/* Filter bar for Curated Pantry Classics */}
       {isOfflineSource && (
         <div className="mb-7 inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#fff0f0] border border-[#e2bfb8]">
           {[
             {
               id: 'all' as PantryFilter,
-              label: lang === 'bn' ? 'সব ঘরোয়া পদ' : 'All Safe Classics',
+              label: lang === 'bn' ? 'সব ঘরোয়া পদ' : 'All Safe Classics',
             },
             {
               id: 'express' as PantryFilter,

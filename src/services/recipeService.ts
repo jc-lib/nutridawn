@@ -1,0 +1,449 @@
+import type {
+  GuardrailStats,
+  Language,
+  RecipeOption,
+  UserProfile,
+} from '../types/nutridawn';
+import { getCuratedFallbackRecipes } from '../data/curatedFallbacks';
+
+const DEFAULT_CLOUDFLARE_WORKER_URL = 'https://nutridawn-api.clbrsnc.workers.dev';
+const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
+const GUARDRAIL_STATS_KEY = 'nutridawn_guardrail_stats';
+
+const AGE_MAP: Record<string, { label: string; nutrients: string; texture: string }> = {
+  kids: {
+    label: 'Kids (5-12 yrs)',
+    nutrients: 'Calcium, Iron, Brain-Healthy Fats & Complete Protein for steady growth and school focus',
+    texture: 'Kid-friendly, mild spices, bite-sized and inviting presentation',
+  },
+  teen: {
+    label: 'Teen (13-19 yrs)',
+    nutrients: 'High Protein, Iron, Zinc, Calcium & Complex Carbs for active growth spurts and stamina',
+    texture: 'Filling, energizing, easy to eat before school or classes',
+  },
+  young_adult: {
+    label: 'Young Adult (20-35 yrs)',
+    nutrients: 'Sustained-release Complex Carbs, Lean Protein, B-Vitamins & Magnesium for busy workdays',
+    texture: 'Quick-prep, portable or desk-friendly wholesome meals',
+  },
+  adult: {
+    label: 'Adult (36-59 yrs)',
+    nutrients: 'Soluble Dietary Fiber, Lean Protein, Potassium & Antioxidants for metabolic and heart wellness',
+    texture: 'Balanced glycemic load, moderate healthy fats',
+  },
+  senior: {
+    label: 'Senior (60+ yrs)',
+    nutrients: 'Soft-textured Easily Digestible Protein, Vitamin D, Calcium, Potassium & Gut-friendly Fiber',
+    texture: 'Soft, easy-to-chew, gentle on digestion, minimal oil',
+  },
+};
+
+const GENDER_MAP: Record<string, { label: string; focus: string }> = {
+  female: { label: 'Female', focus: 'Extra emphasis on Dietary Iron, Folate, Calcium & Vitamin B12' },
+  male: { label: 'Male', focus: 'Extra emphasis on Lean Protein, Zinc, Magnesium & Heart-Healthy Fiber' },
+  neutral: { label: 'Prefer not to say', focus: 'Balanced Micronutrients, Complete Plant/Animal Protein & Dietary Fiber' },
+};
+
+interface ConditionSpec {
+  label: string;
+  standardRef: string;
+  rule: string;
+  exclusions: string[];
+  forbiddenPatterns: RegExp[];
+  maxCalories?: number;
+}
+
+const CONDITION_MAP: Record<string, ConditionSpec> = {
+  none: {
+    label: 'Everyday Wellness',
+    standardRef: 'WHO & ICMR-NIN Balanced Morning Plate',
+    rule: 'Apply standard age- and gender-specific baseline nutrition with balanced macros and whole ingredients.',
+    exclusions: [],
+    forbiddenPatterns: [],
+  },
+  diabetes: {
+    label: 'Gentle on Blood Sugar (Low-GI)',
+    standardRef: 'ADA / Glycemic Index Foundation (GI < 55) & ICMR-NIN',
+    rule: 'Strictly Low Glycemic Index (GI < 55), zero added sugars or refined flours, high soluble fiber paired with >= 10g protein or healthy fats.',
+    exclusions: ['refined sugar', 'white sugar', 'jaggery', 'gur', 'honey', 'white bread', 'maida', 'corn syrup', 'condensed milk'],
+    forbiddenPatterns: [
+      /\b(white\s+sugar|refined\s+sugar|cane\s+sugar|powdered\s+sugar|sugar\s+syrup|চিনি)\b/i,
+      /\b(jaggery|gur|gud|honey|maple\s+syrup|corn\s+syrup|condensed\s+milk|গুড়|মধু)\b/i,
+      /\b(maida|all[- ]purpose\s+flour|refined\s+flour|white\s+bread|ময়দা|সাদা\s*পাউরুটি)\b/i,
+    ],
+    maxCalories: 460,
+  },
+  hypertension: {
+    label: 'Heart & Blood Pressure Care (Low-Salt)',
+    standardRef: 'AHA / DASH Sodium Target (< 350-400 mg sodium per breakfast)',
+    rule: 'DASH-inspired low-sodium preparation (<= 1/4 tsp salt max), rich in potassium and magnesium.',
+    exclusions: ['pickles', 'achar', 'papad', 'processed cheese', 'salted butter', 'soy sauce', 'baking soda', 'msg'],
+    forbiddenPatterns: [
+      /\b(pickle|pickles|achar|papad|papadum|আচার|পাঁপড়)\b/i,
+      /\b(processed\s+cheese|cheese\s+slice|salted\s+butter|soy\s+sauce|baking\s+soda|monosodium|msg|সয়া\s*সস)\b/i,
+    ],
+  },
+  acidity: {
+    label: 'Light & Easy on Digestion',
+    standardRef: 'Alkaline-Leaning Non-Irritant Morning Meal Framework',
+    rule: 'Alkaline-leaning, soothing, non-greasy, easily digestible ingredients; avoid deep-frying and harsh chili/acid triggers.',
+    exclusions: ['deep-fried items', 'red chili powder', 'vinegar', 'heavy cream', 'raw onion', 'excess garlic'],
+    forbiddenPatterns: [
+      /\b(red\s+chili\s+powder|red\s+chilli\s+powder|cayenne|vinegar|heavy\s+cream|deep[- ]fr(y|ied)|লঙ্কা\s*গুঁড়ো|ভিনেগার)\b/i,
+    ],
+  },
+  hormonal: {
+    label: 'Hormonal & Thyroid Balance',
+    standardRef: 'Anti-Inflammatory Whole-Food Selenium/Zinc/Omega-3 Guide',
+    rule: 'Anti-inflammatory whole foods rich in selenium, zinc, omega-3s, and high fiber; strictly avoid refined flour and sugary spreads.',
+    exclusions: ['refined flour (maida)', 'sugary spreads', 'deep-fried snacks', 'ultra-processed cereals'],
+    forbiddenPatterns: [
+      /\b(maida|refined\s+flour|chocolate\s+spread|nutella|cornflakes|deep[- ]fr(y|ied)|ময়দা)\b/i,
+    ],
+  },
+  weight_energy: {
+    label: 'Weight & Steady Energy Balance',
+    standardRef: 'High-Satiety Moderate-Calorie Band (240-390 kcal)',
+    rule: 'High satiety-to-calorie ratio (260-380 kcal), high protein and soluble fiber, minimal added oils (<= 1 tsp).',
+    exclusions: ['heavy cream', 'deep frying', 'refined sugar', 'mayonnaise'],
+    forbiddenPatterns: [
+      /\b(heavy\s+cream|mayonnaise|refined\s+sugar|white\s+sugar|deep[- ]fr(y|ied)|চিনি|মেয়োনিজ)\b/i,
+    ],
+    maxCalories: 410,
+  },
+};
+
+const CUISINE_LABELS: Record<string, string> = {
+  bengali: 'Bengali Home-Style',
+  indian: 'Pan-Indian Quick',
+  continental: 'Continental Light',
+  mix: 'Any / Chef Mix (blend of Bengali, Indian & Continental)',
+};
+
+const DIET_LABELS: Record<string, string> = {
+  vegetarian: 'Vegetarian (no meat, fish, or eggs)',
+  eggetarian: 'Eggetarian (vegetarian plus eggs)',
+  non_vegetarian: 'Non-Vegetarian',
+  vegan: 'Vegan (100% plant-based, no dairy, honey, or eggs)',
+};
+
+const DIET_FORBIDDEN_PATTERNS: Record<string, RegExp[]> = {
+  vegetarian: [/\b(chicken|mutton|fish|prawn|shrimp|egg|eggs|bacon|ham|মাংস|মাছ|ডিম|চিংড়ি)\b/i],
+  eggetarian: [/\b(chicken|mutton|fish|prawn|shrimp|bacon|ham|মাংস|মাছ|চিংড়ি)\b/i],
+  vegan: [/\b(chicken|mutton|fish|prawn|egg|eggs|milk|curd|yogurt|dahi|doi|paneer|cheese|butter|ghee|honey|মাংস|মাছ|ডিম|দুধ|দই|পনির|ঘি|মাখন|মধু)\b/i],
+  non_vegetarian: [],
+};
+
+export function getGuardrailStats(): GuardrailStats {
+  try {
+    const raw = window.localStorage.getItem(GUARDRAIL_STATS_KEY);
+    if (raw) return JSON.parse(raw) as GuardrailStats;
+  } catch {
+    // ignore
+  }
+  return {
+    totalGenerations: 0,
+    firstPassValidations: 0,
+    blockedViolations: 0,
+    macroCorrections: 0,
+  };
+}
+
+function updateGuardrailStats(delta: Partial<GuardrailStats>) {
+  const cur = getGuardrailStats();
+  const next: GuardrailStats = {
+    totalGenerations: cur.totalGenerations + (delta.totalGenerations || 0),
+    firstPassValidations: cur.firstPassValidations + (delta.firstPassValidations || 0),
+    blockedViolations: cur.blockedViolations + (delta.blockedViolations || 0),
+    macroCorrections: cur.macroCorrections + (delta.macroCorrections || 0),
+  };
+  try {
+    window.localStorage.setItem(GUARDRAIL_STATS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+}
+
+export function validateMealPlan(
+  recipes: RecipeOption[],
+  profile: UserProfile
+): { valid: boolean; violations: string[]; sanitized: RecipeOption[]; macroFixes: number } {
+  const cond = CONDITION_MAP[profile.healthCondition] || CONDITION_MAP.none;
+  const dietPatterns = DIET_FORBIDDEN_PATTERNS[profile.dietType] || [];
+  const maxPrep = Number(profile.maxPrepMinutes);
+  const violations: string[] = [];
+  let macroFixes = 0;
+
+  const sanitized = recipes.map((recipe) => {
+    // 1. Prep-Time Guardrail (maxPrepMinutes === 0 means Weekend / No Bound)
+    if (maxPrep > 0 && recipe.prepMinutes > maxPrep) {
+      violations.push(
+        `"${recipe.title}" takes ${recipe.prepMinutes} mins (exceeds ${maxPrep} min limit)`
+      );
+    }
+
+    // 2. Bilingual Care-Mode & Diet Guardrail
+    for (const ing of recipe.ingredients) {
+      const checkText = `${ing.displayName} ${ing.englishSearchQuery}`;
+      for (const regex of [...cond.forbiddenPatterns, ...dietPatterns]) {
+        if (regex.test(checkText)) {
+          violations.push(
+            `"${recipe.title}" contains restricted ingredient "${ing.englishSearchQuery}"`
+          );
+        }
+      }
+    }
+
+    // 3. Macro Math Verification (4P + 4C + 9F)
+    const calculatedKcal =
+      recipe.proteinGrams * 4 + recipe.carbsGrams * 4 + recipe.fatGrams * 9;
+    let finalCalories = recipe.calories;
+    let macroCorrected = false;
+
+    if (
+      calculatedKcal > 0 &&
+      Math.abs(recipe.calories - calculatedKcal) / calculatedKcal > 0.15
+    ) {
+      finalCalories = Math.round(calculatedKcal);
+      macroCorrected = true;
+      macroFixes += 1;
+    }
+
+    return {
+      ...recipe,
+      calories: finalCalories,
+      macroCorrected,
+      guardrailVerified: true,
+    };
+  });
+
+  return {
+    valid: violations.length === 0,
+    violations,
+    sanitized,
+    macroFixes,
+  };
+}
+
+function buildPrompts(
+  profile: UserProfile,
+  lang: Language,
+  excludeTitles: string[],
+  safetyFeedback?: string
+) {
+  const age = AGE_MAP[profile.ageGroup] || AGE_MAP.adult;
+  const gender = GENDER_MAP[profile.gender] || GENDER_MAP.neutral;
+  const cond = CONDITION_MAP[profile.healthCondition] || CONDITION_MAP.none;
+  const cuisineLabel = CUISINE_LABELS[profile.cuisine] || CUISINE_LABELS.bengali;
+  const dietLabel = DIET_LABELS[profile.dietType] || DIET_LABELS.vegetarian;
+  const prep = Number(profile.maxPrepMinutes);
+
+  const langInstruction =
+    lang === 'bn'
+      ? 'Write all user-facing display fields (categoryTag, title, subtitle, glycemicTag, healthRationale, ingredients.quantity, ingredients.displayName, ingredients.aisle, pantrySwap fields, steps) in natural, clean Bengali Unicode (বাংলা). Keep ingredients.englishSearchQuery and photoKeywords strictly in concise English.'
+      : 'Write all fields in clear, warm, practical English.';
+
+  let timingRule = `Every recipe MUST realistically cook from scratch in <= ${prep || 15} minutes.`;
+  if (prep === 5) {
+    timingRule =
+      'STRICT 5-MINUTE EXPRESS RULE: Every dish must genuinely take <= 5 minutes start-to-plate (no-cook doi-chira, sattu drink, sprout chaat, yogurt bowls, paneer toast, quick egg bhurji).';
+  } else if (prep === 0) {
+    timingRule =
+      'WEEKEND / NO TIME BOUND (20-40 mins allowed): Include beloved traditional rolled, stuffed, or slow-cooked breakfast classics matching the cuisine while honoring all dietary care exclusions.';
+  }
+
+  const exclusionsRule =
+    cond.exclusions.length > 0
+      ? `STRICTLY FORBIDDEN INGREDIENTS (NEVER INCLUDE): ${cond.exclusions.join(', ')}.`
+      : 'Use wholesome everyday household ingredients.';
+
+  const pantryNote = profile.pantryInput?.trim()
+    ? `PANTRY PREFERENCE: Incorporate these ingredients already on hand where appropriate: ${profile.pantryInput.trim().slice(0, 220)}.`
+    : '';
+
+  const excludeNote =
+    excludeTitles.length > 0
+      ? `VARIETY RULE: Do NOT repeat these previously shown dish titles: ${excludeTitles.slice(0, 8).join('; ')}.`
+      : '';
+
+  const systemPrompt = `You are NutriDawn's Clinical Culinary Architect. Generate exactly 3 distinct, realistic, home-cookable breakfast recipes aligned with WHO, IMA, and ICMR-NIN dietary frameworks.
+
+User Profile:
+- Life Stage: ${age.label} (${age.nutrients}; Texture: ${age.texture})
+- Nutritional Modifier: ${gender.label} (${gender.focus})
+- Cuisine: ${cuisineLabel}
+- Diet: ${dietLabel}
+- Dietary Care Mode: ${cond.label} (${cond.standardRef}) — ${cond.rule}
+
+Rules:
+- ${timingRule}
+- ${exclusionsRule}
+- ${langInstruction}
+${pantryNote ? `- ${pantryNote}` : ''} ${excludeNote ? `- ${excludeNote}` : ''}
+${safetyFeedback ? `- CRITICAL SAFETY CORRECTION: ${safetyFeedback}` : ''}
+- Ensure calories accurately match (proteinGrams * 4) + (carbsGrams * 4) + (fatGrams * 9).
+- Return ONLY valid JSON matching:
+{"options":[{"id":"opt-1","categoryTag":"Bengali Heritage","title":"Dish Name","subtitle":"1-line summary","prepMinutes":10,"calories":290,"proteinGrams":14,"carbsGrams":34,"fatGrams":8,"glycemicTag":"Low-GI Balanced","healthRationale":"Why this fits","photoKeywords":"3 English keywords","ingredients":[{"quantity":"1/2 cup","displayName":"Rolled oats","englishSearchQuery":"rolled oats","aisle":"Grains & Pulses"}],"pantrySwap":{"original":"White bread","replacement":"Multigrain toast","impactNote":"Higher fiber"},"steps":["Step 1","Step 2","Step 3","Step 4"]}]}`;
+
+  const userPrompt = `Generate 3 realistic, safe, time-accurate ${cuisineLabel} (${dietLabel}) breakfast options in strict JSON for ${age.label} (${cond.label}).`;
+  return { systemPrompt, userPrompt };
+}
+
+function normalizeOptions(rawParsed: unknown): RecipeOption[] {
+  const list = Array.isArray((rawParsed as { options?: unknown[] })?.options)
+    ? (rawParsed as { options: Record<string, unknown>[] }).options
+    : [];
+
+  return list.slice(0, 3).map((opt, idx) => {
+    const ingredientsRaw = Array.isArray(opt.ingredients) ? opt.ingredients : [];
+    const swap = (opt.pantrySwap || {}) as Record<string, unknown>;
+    const stepsRaw = Array.isArray(opt.steps) ? opt.steps : [];
+
+    return {
+      id:
+        typeof opt.id === 'string' && opt.id.trim()
+          ? `${opt.id.trim()}-${Date.now()}-${idx}`
+          : `nd-${Date.now()}-${idx}`,
+      categoryTag: String(opt.categoryTag || 'Balanced Morning'),
+      title: String(opt.title || `Morning Option ${idx + 1}`),
+      subtitle: String(opt.subtitle || 'Wholesome, balanced morning meal.'),
+      prepMinutes: Math.max(1, Math.round(Number(opt.prepMinutes) || 10)),
+      calories: Math.max(100, Math.round(Number(opt.calories) || 300)),
+      proteinGrams: Math.max(1, Math.round(Number(opt.proteinGrams) || 12)),
+      carbsGrams: Math.max(1, Math.round(Number(opt.carbsGrams) || 35)),
+      fatGrams: Math.max(1, Math.round(Number(opt.fatGrams) || 8)),
+      glycemicTag: String(opt.glycemicTag || 'Balanced Energy'),
+      healthRationale: String(
+        opt.healthRationale || 'Formulated for balanced morning energy and micronutrient coverage.'
+      ),
+      photoKeywords: String(opt.photoKeywords || opt.title || 'healthy breakfast'),
+      ingredients: ingredientsRaw.map((ing) => {
+        const i = (ing || {}) as Record<string, unknown>;
+        return {
+          quantity: String(i.quantity || '1 serving'),
+          displayName: String(i.displayName || 'Whole ingredient'),
+          englishSearchQuery: String(i.englishSearchQuery || i.displayName || 'groceries'),
+          aisle: String(i.aisle || 'Kitchen Staples'),
+        };
+      }),
+      pantrySwap: {
+        original: String(swap.original || 'Refined morning staple'),
+        replacement: String(swap.replacement || 'Whole-grain nutrient-dense swap'),
+        impactNote: String(swap.impactNote || 'Improves fiber and micronutrient balance.'),
+      },
+      steps:
+        stepsRaw.length > 0
+          ? stepsRaw.map((s) => String(s))
+          : ['Prepare ingredients fresh, cook gently, and serve warm.'],
+      source: 'ai',
+    };
+  });
+}
+
+async function callCloudflareWorker(
+  systemPrompt: string,
+  userPrompt: string,
+  hasVarietySeed: boolean
+): Promise<RecipeOption[]> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 24000);
+
+  try {
+    const res = await fetch(DEFAULT_CLOUDFLARE_WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: DEFAULT_GROQ_MODEL,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+        temperature: hasVarietySeed ? 0.78 : 0.52,
+        max_tokens: 2800,
+        response_format: { type: 'json_object' },
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      throw new Error(`Cloudflare Groq proxy HTTP ${res.status}: ${errText.slice(0, 140)}`);
+    }
+
+    const data = await res.json();
+    if (Array.isArray(data?.options) && data.options.length > 0) {
+      return normalizeOptions(data);
+    }
+
+    const content = String(data?.choices?.[0]?.message?.content || '')
+      .trim()
+      .replace(/^```json\s*/i, '')
+      .replace(/^```\s*/i, '')
+      .replace(/\s*```$/i, '');
+
+    if (!content) throw new Error('Empty AI response.');
+    const firstBrace = content.indexOf('{');
+    const lastBrace = content.lastIndexOf('}');
+    const parsed = JSON.parse(
+      firstBrace !== -1 && lastBrace > firstBrace
+        ? content.slice(firstBrace, lastBrace + 1)
+        : content
+    );
+
+    const normalized = normalizeOptions(parsed);
+    if (normalized.length === 0) throw new Error('No recipes parsed from response.');
+    return normalized;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+export async function generateValidatedBreakfasts(
+  profile: UserProfile,
+  lang: Language,
+  excludeTitles: string[] = []
+): Promise<{ options: RecipeOption[]; usedFallback: boolean }> {
+  updateGuardrailStats({ totalGenerations: 1 });
+  const hasVarietySeed = excludeTitles.length > 0;
+
+  // Attempt 1
+  const { systemPrompt, userPrompt } = buildPrompts(profile, lang, excludeTitles);
+  const firstRaw = await callCloudflareWorker(systemPrompt, userPrompt, hasVarietySeed);
+  const firstCheck = validateMealPlan(firstRaw, profile);
+
+  if (firstCheck.valid) {
+    updateGuardrailStats({
+      firstPassValidations: 1,
+      macroCorrections: firstCheck.macroFixes,
+    });
+    return { options: firstCheck.sanitized, usedFallback: false };
+  }
+
+  // Attempt 2: Auto-retry once with explicit violation feedback
+  updateGuardrailStats({ blockedViolations: firstCheck.violations.length });
+  const retryPrompts = buildPrompts(
+    profile,
+    lang,
+    excludeTitles,
+    `Previous draft failed validation (${firstCheck.violations.join('; ')}). Fix all violations strictly.`
+  );
+  const secondRaw = await callCloudflareWorker(
+    retryPrompts.systemPrompt,
+    retryPrompts.userPrompt,
+    true
+  );
+  const secondCheck = validateMealPlan(secondRaw, profile);
+
+  if (secondCheck.valid) {
+    updateGuardrailStats({ macroCorrections: secondCheck.macroFixes });
+    return { options: secondCheck.sanitized, usedFallback: false };
+  }
+
+  // Fallback to verified offline recipes if both attempts violate guardrails
+  updateGuardrailStats({ blockedViolations: secondCheck.violations.length });
+  const fallback = getCuratedFallbackRecipes(profile, lang).map((r) => ({
+    ...r,
+    guardrailVerified: true,
+  }));
+  return { options: fallback, usedFallback: true };
+}

@@ -1,4 +1,5 @@
 import type {
+  ApiSettings,
   GuardrailStats,
   Language,
   RecipeOption,
@@ -8,7 +9,37 @@ import { getCuratedFallbackRecipes } from '../data/curatedFallbacks';
 
 const DEFAULT_CLOUDFLARE_WORKER_URL = 'https://nutridawn-api.clbrsnc.workers.dev';
 const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
+const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
 const GUARDRAIL_STATS_KEY = 'nutridawn_guardrail_stats';
+const API_SETTINGS_KEY = 'nutridawn_api_settings_v1';
+
+export function getApiSettings(): ApiSettings {
+  try {
+    const raw = window.localStorage.getItem(API_SETTINGS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<ApiSettings>;
+      return {
+        mode:
+          parsed.mode === 'groq_byok' || parsed.mode === 'gemini_byok'
+            ? parsed.mode
+            : 'proxy',
+        groqKey: typeof parsed.groqKey === 'string' ? parsed.groqKey : '',
+        geminiKey: typeof parsed.geminiKey === 'string' ? parsed.geminiKey : '',
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { mode: 'proxy', groqKey: '', geminiKey: '' };
+}
+
+export function saveApiSettings(settings: ApiSettings): void {
+  try {
+    window.localStorage.setItem(API_SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 const AGE_MAP: Record<string, { label: string; nutrients: string; texture: string }> = {
   kids: {
@@ -113,11 +144,27 @@ const CONDITION_MAP: Record<string, ConditionSpec> = {
   },
 };
 
-const CUISINE_LABELS: Record<string, string> = {
-  bengali: 'Bengali Home-Style',
-  indian: 'Pan-Indian Quick',
-  continental: 'Continental Light',
-  mix: 'Any / Chef Mix (blend of Bengali, Indian & Continental)',
+const CUISINE_RULES: Record<string, { label: string; strictGuidance: string }> = {
+  bengali: {
+    label: 'Bengali Home-Style',
+    strictGuidance:
+      'ALL 3 DISHES MUST BE AUTHENTIC BENGALI HOME-STYLE BREAKFASTS (e.g., chire/flattened rice, muri, suji, atta ruti, cholar dal, posto, narkel, begun, peyaj-koli, dimer mamlet, ghugni, shobji-torkari, panta/fermented rice pancakes, Bengali pora/cheela). NEVER substitute South Indian upma/idli/dosa or Western poha unless explicitly reimagined as a Bengali household dish.',
+  },
+  indian: {
+    label: 'Pan-Indian Quick',
+    strictGuidance:
+      'ALL 3 DISHES MUST BE REGIONAL INDIAN BREAKFASTS (e.g., moong dal chilla, poha, upma, besan cheela, stuffed paratha, idli, dhokla, missi roti).',
+  },
+  continental: {
+    label: 'Continental Light',
+    strictGuidance:
+      'ALL 3 DISHES MUST BE CONTINENTAL LIGHT BREAKFASTS (e.g., savory oats porridge, sourdough/multigrain toast, frittata, chia/yogurt parfait, vegetable omelet, smoothie bowl).',
+  },
+  mix: {
+    label: 'Any / Chef Mix (blend of Bengali, Indian & Continental)',
+    strictGuidance:
+      'Provide 1 Bengali Home-Style dish, 1 Pan-Indian dish, and 1 Continental Light dish.',
+  },
 };
 
 const DIET_LABELS: Record<string, string> = {
@@ -175,14 +222,12 @@ export function validateMealPlan(
   let macroFixes = 0;
 
   const sanitized = recipes.map((recipe) => {
-    // 1. Prep-Time Guardrail (maxPrepMinutes === 0 means Weekend / No Bound)
     if (maxPrep > 0 && recipe.prepMinutes > maxPrep) {
       violations.push(
         `"${recipe.title}" takes ${recipe.prepMinutes} mins (exceeds ${maxPrep} min limit)`
       );
     }
 
-    // 2. Bilingual Care-Mode & Diet Guardrail
     for (const ing of recipe.ingredients) {
       const checkText = `${ing.displayName} ${ing.englishSearchQuery}`;
       for (const regex of [...cond.forbiddenPatterns, ...dietPatterns]) {
@@ -194,7 +239,6 @@ export function validateMealPlan(
       }
     }
 
-    // 3. Macro Math Verification (4P + 4C + 9F)
     const calculatedKcal =
       recipe.proteinGrams * 4 + recipe.carbsGrams * 4 + recipe.fatGrams * 9;
     let finalCalories = recipe.calories;
@@ -234,7 +278,7 @@ function buildPrompts(
   const age = AGE_MAP[profile.ageGroup] || AGE_MAP.adult;
   const gender = GENDER_MAP[profile.gender] || GENDER_MAP.neutral;
   const cond = CONDITION_MAP[profile.healthCondition] || CONDITION_MAP.none;
-  const cuisineLabel = CUISINE_LABELS[profile.cuisine] || CUISINE_LABELS.bengali;
+  const cuisineSpec = CUISINE_RULES[profile.cuisine] || CUISINE_RULES.bengali;
   const dietLabel = DIET_LABELS[profile.dietType] || DIET_LABELS.vegetarian;
   const prep = Number(profile.maxPrepMinutes);
 
@@ -258,7 +302,7 @@ function buildPrompts(
       : 'Use wholesome everyday household ingredients.';
 
   const pantryNote = profile.pantryInput?.trim()
-    ? `PANTRY PREFERENCE: Incorporate these ingredients already on hand where appropriate: ${profile.pantryInput.trim().slice(0, 220)}.`
+    ? `MANDATORY PANTRY INGREDIENT RULE: The user has entered "${profile.pantryInput.trim().slice(0, 220)}" on hand. You MUST creatively feature at least one of those pantry ingredients inside EVERY SINGLE ONE of the 3 generated recipes (all 3 options, not just 1).`
     : '';
 
   const excludeNote =
@@ -266,12 +310,12 @@ function buildPrompts(
       ? `VARIETY RULE: Do NOT repeat these previously shown dish titles: ${excludeTitles.slice(0, 8).join('; ')}.`
       : '';
 
-  const systemPrompt = `You are NutriDawn's Clinical Culinary Architect. Generate exactly 3 distinct, realistic, home-cookable breakfast recipes aligned with WHO, IMA, and ICMR-NIN dietary frameworks.
+  const systemPrompt = `You are NutriDawn's Clinical Culinary Architect. Generate exactly 3 distinct, imaginative, home-cookable breakfast recipes aligned with WHO, IMA, and ICMR-NIN dietary frameworks.
 
 User Profile:
 - Life Stage: ${age.label} (${age.nutrients}; Texture: ${age.texture})
 - Nutritional Modifier: ${gender.label} (${gender.focus})
-- Cuisine: ${cuisineLabel}
+- Cuisine: ${cuisineSpec.label} — ${cuisineSpec.strictGuidance}
 - Diet: ${dietLabel}
 - Dietary Care Mode: ${cond.label} (${cond.standardRef}) — ${cond.rule}
 
@@ -285,7 +329,9 @@ ${safetyFeedback ? `- CRITICAL SAFETY CORRECTION: ${safetyFeedback}` : ''}
 - Return ONLY valid JSON matching:
 {"options":[{"id":"opt-1","categoryTag":"Bengali Heritage","title":"Dish Name","subtitle":"1-line summary","prepMinutes":10,"calories":290,"proteinGrams":14,"carbsGrams":34,"fatGrams":8,"glycemicTag":"Low-GI Balanced","healthRationale":"Why this fits","photoKeywords":"3 English keywords","ingredients":[{"quantity":"1/2 cup","displayName":"Rolled oats","englishSearchQuery":"rolled oats","aisle":"Grains & Pulses"}],"pantrySwap":{"original":"White bread","replacement":"Multigrain toast","impactNote":"Higher fiber"},"steps":["Step 1","Step 2","Step 3","Step 4"]}]}`;
 
-  const userPrompt = `Generate 3 realistic, safe, time-accurate ${cuisineLabel} (${dietLabel}) breakfast options in strict JSON for ${age.label} (${cond.label}).`;
+  const userPrompt = `Generate 3 creative, authentic, time-accurate ${cuisineSpec.label} (${dietLabel}) breakfast options in strict JSON for ${age.label} (${cond.label})${
+    profile.pantryInput?.trim() ? ` featuring ${profile.pantryInput.trim()} in all 3 dishes` : ''
+  }.`;
   return { systemPrompt, userPrompt };
 }
 
@@ -340,15 +386,108 @@ function normalizeOptions(rawParsed: unknown): RecipeOption[] {
   });
 }
 
-async function callCloudflareWorker(
+function parseJsonFromModelText(rawContent: string): RecipeOption[] {
+  const content = String(rawContent || '')
+    .trim()
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '');
+
+  if (!content) throw new Error('Empty AI response.');
+  const firstBrace = content.indexOf('{');
+  const lastBrace = content.lastIndexOf('}');
+  const slice =
+    firstBrace !== -1 && lastBrace > firstBrace
+      ? content.slice(firstBrace, lastBrace + 1)
+      : content;
+  const repaired = slice.replace(/,\s*([}\]])/g, '$1');
+  const parsed = JSON.parse(repaired);
+  const normalized = normalizeOptions(parsed);
+  if (normalized.length === 0) throw new Error('No recipes parsed from response.');
+  return normalized;
+}
+
+async function callSelectedProvider(
   systemPrompt: string,
   userPrompt: string,
   hasVarietySeed: boolean
 ): Promise<RecipeOption[]> {
+  const settings = getApiSettings();
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 24000);
+  const timeoutId = setTimeout(() => controller.abort(), 28000);
+  const temperature = hasVarietySeed ? 0.82 : 0.72;
 
   try {
+    // Option 3: Direct Google Gemini API (BYOK)
+    if (settings.mode === 'gemini_byok') {
+      const apiKey = settings.geminiKey.trim();
+      if (!apiKey) {
+        throw new Error('Please enter your Google Gemini API key in API Settings (Key icon) or switch to Free Built-In Proxy.');
+      }
+      const res = await fetch(
+        `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){DEFAULT_GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig: {
+              temperature,
+              maxOutputTokens: 4096,
+              responseMimeType: 'application/json',
+            },
+          }),
+        }
+      );
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`Gemini API HTTP ${res.status}: ${errText.slice(0, 140)}`);
+      }
+
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      return parseJsonFromModelText(text);
+    }
+
+    // Option 2: Direct Groq API (BYOK)
+    if (settings.mode === 'groq_byok') {
+      const apiKey = settings.groqKey.trim();
+      if (!apiKey) {
+        throw new Error('Please enter your Groq API key in API Settings (Key icon) or switch to Free Built-In Proxy.');
+      }
+      const res = await fetch('[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          model: DEFAULT_GROQ_MODEL,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+          temperature,
+          max_tokens: 4500,
+          response_format: { type: 'json_object' },
+        }),
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`Groq API HTTP ${res.status}: ${errText.slice(0, 140)}`);
+      }
+
+      const data = await res.json();
+      const content = data?.choices?.[0]?.message?.content || '';
+      return parseJsonFromModelText(content);
+    }
+
+    // Option 1 (Default): Built-in Cloudflare Groq Proxy (Zero Key Required)
     const res = await fetch(DEFAULT_CLOUDFLARE_WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -359,8 +498,8 @@ async function callCloudflareWorker(
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt },
         ],
-        temperature: hasVarietySeed ? 0.78 : 0.52,
-        max_tokens: 2800,
+        temperature,
+        max_tokens: 4500,
         response_format: { type: 'json_object' },
       }),
     });
@@ -374,25 +513,8 @@ async function callCloudflareWorker(
     if (Array.isArray(data?.options) && data.options.length > 0) {
       return normalizeOptions(data);
     }
-
-    const content = String(data?.choices?.[0]?.message?.content || '')
-      .trim()
-      .replace(/^```json\s*/i, '')
-      .replace(/^```\s*/i, '')
-      .replace(/\s*```$/i, '');
-
-    if (!content) throw new Error('Empty AI response.');
-    const firstBrace = content.indexOf('{');
-    const lastBrace = content.lastIndexOf('}');
-    const parsed = JSON.parse(
-      firstBrace !== -1 && lastBrace > firstBrace
-        ? content.slice(firstBrace, lastBrace + 1)
-        : content
-    );
-
-    const normalized = normalizeOptions(parsed);
-    if (normalized.length === 0) throw new Error('No recipes parsed from response.');
-    return normalized;
+    const content = data?.choices?.[0]?.message?.content || '';
+    return parseJsonFromModelText(content);
   } finally {
     clearTimeout(timeoutId);
   }
@@ -408,7 +530,7 @@ export async function generateValidatedBreakfasts(
 
   // Attempt 1
   const { systemPrompt, userPrompt } = buildPrompts(profile, lang, excludeTitles);
-  const firstRaw = await callCloudflareWorker(systemPrompt, userPrompt, hasVarietySeed);
+  const firstRaw = await callSelectedProvider(systemPrompt, userPrompt, hasVarietySeed);
   const firstCheck = validateMealPlan(firstRaw, profile);
 
   if (firstCheck.valid) {
@@ -427,7 +549,7 @@ export async function generateValidatedBreakfasts(
     excludeTitles,
     `Previous draft failed validation (${firstCheck.violations.join('; ')}). Fix all violations strictly.`
   );
-  const secondRaw = await callCloudflareWorker(
+  const secondRaw = await callSelectedProvider(
     retryPrompts.systemPrompt,
     retryPrompts.userPrompt,
     true

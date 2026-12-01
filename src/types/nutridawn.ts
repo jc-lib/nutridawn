@@ -67,6 +67,8 @@ export interface RecipeOption {
   steps: string[];
   savedAt?: number;
   source?: 'ai' | 'pantry';
+  guardrailVerified?: boolean;
+  macroCorrected?: boolean;
 }
 
 export interface BasketItem {
@@ -76,4 +78,11 @@ export interface BasketItem {
   quantity: string;
   englishSearchQuery: string;
   aisle: string;
+}
+
+export interface GuardrailStats {
+  totalGenerations: number;
+  firstPassValidations: number;
+  blockedViolations: number;
+  macroCorrections: number;
 }

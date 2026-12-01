@@ -1,11 +1,10 @@
 export type Language = 'en' | 'bn';
 
-export type AgeGroupId = 'kids' | 'teen' | 'young_adult' | 'adult' | 'senior';
-export type GenderId = 'female' | 'male' | 'neutral';
-export type CuisineId = 'bengali' | 'indian' | 'continental' | 'mix';
-export type DietTypeId = 'vegetarian' | 'eggetarian' | 'non_vegetarian' | 'vegan';
-export type PrepTimeId = 5 | 10 | 15 | 0;
-export type HealthConditionId =
+export type AgeGroup = 'kids' | 'teen' | 'young_adult' | 'adult' | 'senior';
+
+export type Gender = 'female' | 'male' | 'neutral';
+
+export type HealthCondition =
   | 'none'
   | 'diabetes'
   | 'hypertension'
@@ -13,13 +12,25 @@ export type HealthConditionId =
   | 'hormonal'
   | 'weight_energy';
 
+export type CuisineType = 'bengali' | 'indian' | 'continental' | 'mix';
+
+export type DietType = 'vegetarian' | 'eggetarian' | 'non_vegetarian' | 'vegan';
+
+export type ApiProviderMode = 'proxy' | 'groq_byok' | 'gemini_byok';
+
+export interface ApiSettings {
+  mode: ApiProviderMode;
+  groqKey: string;
+  geminiKey: string;
+}
+
 export interface UserProfile {
-  ageGroup: AgeGroupId;
-  gender: GenderId;
-  cuisine: CuisineId;
-  dietType: DietTypeId;
-  maxPrepMinutes: PrepTimeId;
-  healthCondition: HealthConditionId;
+  ageGroup: AgeGroup;
+  gender: Gender;
+  healthCondition: HealthCondition;
+  cuisine: CuisineType;
+  dietType: DietType;
+  maxPrepMinutes: number; // 0 = Weekend / No Time Bound
   pantryInput: string;
 }
 
@@ -36,18 +47,6 @@ export interface PantrySwap {
   impactNote: string;
 }
 
-export type DishVisualCategory =
-  | 'poha_upma'
-  | 'chilla_pancake'
-  | 'doi_chira_bowl'
-  | 'khichdi_daliya'
-  | 'idli_dosa'
-  | 'sprout_paneer_bowl'
-  | 'sattu_toast'
-  | 'eggs_toast'
-  | 'sweet_oats_bowl'
-  | 'paratha_dal';
-
 export interface RecipeOption {
   id: string;
   categoryTag: string;
@@ -61,23 +60,12 @@ export interface RecipeOption {
   glycemicTag: string;
   healthRationale: string;
   photoKeywords: string;
-  visualCategory?: DishVisualCategory;
   ingredients: IngredientItem[];
   pantrySwap: PantrySwap;
   steps: string[];
-  savedAt?: number;
-  source?: 'ai' | 'pantry';
-  guardrailVerified?: boolean;
+  source: 'ai' | 'fallback';
   macroCorrected?: boolean;
-}
-
-export interface BasketItem {
-  key: string;
-  recipeTitle: string;
-  displayName: string;
-  quantity: string;
-  englishSearchQuery: string;
-  aisle: string;
+  guardrailVerified?: boolean;
 }
 
 export interface GuardrailStats {

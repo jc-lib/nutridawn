@@ -53,26 +53,26 @@ export function ShareCardModal({
       role="dialog"
       aria-modal="true"
       aria-label={t(lang, 'shareModalTitle')}
-      className="fixed inset-0 z-50 bg-[#2d0b10]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#4E070C]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
     >
-      <div className="bg-[#fff8f7] border border-[#e2bfb8] rounded-2xl w-full max-w-xl p-6 space-y-5 my-auto shadow-2xl">
-        <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#e2bfb8]">
-          <h2 className="font-editorial text-xl font-semibold text-[#ae2818]">
+      <div className="bg-[#FFF9F3] border border-[#E2D5CD] rounded-2xl w-full max-w-xl p-6 space-y-5 my-auto shadow-2xl">
+        <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#E2D5CD]">
+          <h2 className="font-editorial text-xl font-semibold text-[#D22701]">
             {t(lang, 'shareModalTitle')}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="w-9 h-9 rounded-lg bg-[#ffe9e9] border border-[#e2bfb8] flex items-center justify-center text-[#ae2818] hover:bg-[#ffe1e2] cursor-pointer"
+            className="w-9 h-9 rounded-lg bg-[#FDE4CE]/75 border border-[#E2D5CD] flex items-center justify-center text-[#D22701] hover:bg-[#FDE4CE] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="bg-white border border-[#e2bfb8] rounded-xl p-3 flex items-center justify-center min-h-[340px]">
+        <div className="bg-white border border-[#E2D5CD] rounded-xl p-3 flex items-center justify-center min-h-[340px]">
           {rendering ? (
-            <p className="text-sm text-[#8e706b]">
+            <p className="text-sm text-[#7C4A32]">
               {lang === 'bn' ? 'রেসিপি কার্ড তৈরি হচ্ছে...' : 'Preparing recipe card...'}
             </p>
           ) : dataUrl ? (

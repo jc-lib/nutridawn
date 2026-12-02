@@ -1,5 +1,14 @@
-import { useState } from 'react';
-import { ChevronDown, Info, Lock, RotateCcw, Sparkles } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  ChevronDown,
+  Info,
+  Lock,
+  RotateCcw,
+  Sparkles,
+  Workflow,
+} from 'lucide-react';
 import type { Language, UserProfile } from '../types/nutridawn';
 import {
   CUISINES,
@@ -20,6 +29,133 @@ interface PreferenceStudioProps {
   onOpenMethodology: () => void;
 }
 
+const HOW_IT_WORKS_STEPS = [
+  {
+    num: '1',
+    en: 'Preferences & Pantry',
+    bn: 'পছন্দ ও ঘরের উপকরণ',
+  },
+  {
+    num: '2',
+    en: 'Constraint & Safety Check',
+    bn: 'বিধিনিষেধ ও নিরাপত্তা যাচাই',
+  },
+  {
+    num: '3',
+    en: 'AI Generates 3 Options',
+    bn: 'এআই ৩টি পদ তৈরি করে',
+  },
+  {
+    num: '4',
+    en: 'Guardrail & Macro Match',
+    bn: 'গার্ডরেল ও পুষ্টি মিল',
+  },
+  {
+    num: '5',
+    en: 'Recipes + Grocery Basket',
+    bn: 'রেসিপি ও বাজারের ঝুড়ি',
+  },
+];
+
+function detectInputConflicts(profile: UserProfile, lang: Language): string[] {
+  const raw = (profile.pantryInput || '').trim();
+  if (!raw) return [];
+
+  const warnings: string[] = [];
+
+  // 1. Insufficient / non-ingredient input check
+  if (raw.length < 2 || !/[a-zA-Z\u0980-\u09FF]{2,}/.test(raw)) {
+    warnings.push(
+      lang === 'bn'
+        ? 'ঘরের উপকরণের ঘরে অনুগ্রহ করে স্পষ্ট খাবারের নাম লিখুন (যেমন: ওটস, ডিম, পনির, চিঁড়ে), অথবা খালি রাখুন।'
+        : 'Please enter recognizable ingredient names in the pantry field (e.g., oats, eggs, paneer, chire), or leave it blank.'
+    );
+    return warnings;
+  }
+
+  // 2. Diet vs. Pantry conflict check
+  if (
+    profile.dietType === 'vegetarian' &&
+    /\b(egg|eggs|chicken|mutton|fish|prawn|shrimp|ডিম|মাংস|মাছ|চিংড়ি)\b/i.test(raw)
+  ) {
+    warnings.push(
+      lang === 'bn'
+        ? 'আপনার খাদ্যাভ্যাস "নিরামিষ" নির্বাচিত থাকায় আমিষ বা ডিম জাতীয় উপকরণ স্বয়ংক্রিয়ভাবে বাদ দেওয়া হবে।'
+        : 'Your Dietary Preference is set to Vegetarian, so animal/egg pantry items will be excluded from generated recipes.'
+    );
+  } else if (
+    profile.dietType === 'eggetarian' &&
+    /\b(chicken|mutton|fish|prawn|shrimp|মাংস|মাছ|চিংড়ি)\b/i.test(raw)
+  ) {
+    warnings.push(
+      lang === 'bn'
+        ? 'আপনার খাদ্যাভ্যাস "ডিম সহ নিরামিষ" নির্বাচিত থাকায় মাছ বা মাংস জাতীয় উপকরণ বাদ দেওয়া হবে।'
+        : 'Your Dietary Preference is set to Eggetarian, so meat/fish pantry items will be excluded.'
+    );
+  } else if (
+    profile.dietType === 'vegan' &&
+    /\b(egg|eggs|milk|curd|yogurt|dahi|doi|paneer|chhena|cheese|butter|ghee|honey|chicken|fish|ডিম|দুধ|দই|পনির|ছানা|ঘি|মাখন|মধু|মাছ|মাংস)\b/i.test(
+      raw
+    )
+  ) {
+    warnings.push(
+      lang === 'bn'
+        ? 'আপনার খাদ্যাভ্যাস "সম্পূর্ণ উদ্ভিজ্জ (ভিগান)" নির্বাচিত থাকায় দুগ্ধজাত, মধু বা আমিষ উপকরণ বাদ দিয়ে উদ্ভিজ্জ বিকল্প নেওয়া হবে।'
+        : 'Your Dietary Preference is set to Vegan, so dairy, honey, or animal pantry items will be replaced with plant-based ingredients.'
+    );
+  }
+
+  // 3. Dietary Constraint vs. Pantry conflict check
+  if (
+    profile.healthCondition === 'diabetes' &&
+    /\b(sugar|jaggery|gur|honey|maida|white\s*bread|cornflakes|চিনি|গুড়|মধু|ময়দা)\b/i.test(raw)
+  ) {
+    warnings.push(
+      lang === 'bn'
+        ? '"চিনি বর্জিত ও লো-জিআই" পছন্দ সক্রিয় থাকায় চিনি, গুড়, মধু বা ময়দা বাদ দিয়ে নিরাপদ উপকরণ ব্যবহার করা হবে।'
+        : 'Your "No Added Sugar & Low-GI" constraint is active, so sugar, jaggery, honey, or refined flour items will be filtered out.'
+    );
+  }
+
+  if (
+    profile.healthCondition === 'hypertension' &&
+    /\b(pickle|achar|papad|soy\s*sauce|chanachur|bhujia|salted|আচার|পাঁপড়|চানাচুর)\b/i.test(raw)
+  ) {
+    warnings.push(
+      lang === 'bn'
+        ? '"কম লবণ" পছন্দ সক্রিয় থাকায় আচার, পাঁপড় বা নোনতা উপকরণ বাদ দেওয়া হবে।'
+        : 'Your "Low-Salt" constraint is active, so high-sodium condiments or salted snacks will be excluded.'
+    );
+  }
+
+  if (
+    profile.healthCondition === 'acidity' &&
+    /\b(red\s*chili|vinegar|cream|luchi|puri|pakora|লঙ্কা\s*গুঁড়ো|ভিনেগার|লুচি)\b/i.test(raw)
+  ) {
+    warnings.push(
+      lang === 'bn'
+        ? '"হালকা ও সহজপাচ্য" পছন্দ সক্রিয় থাকায় ভাজাভুজি বা ঝাল-অম্ল উপকরণ বাদ দেওয়া হবে।'
+        : 'Your "Light & Easy-to-Digest" constraint is active, so fried or spicy/acidic triggers will be excluded.'
+    );
+  }
+
+  // 4. 5-Minute Express vs. slow-cooking pantry conflict check
+  if (
+    Number(profile.maxPrepMinutes) === 5 &&
+    /\b(rajma|chole|kabuli|ghugni|raw\s*dal|chicken|mutton|fish|prawn|atta\s*dough|ঘুগনি|রাজমা|মাংস|মাছ|চিংড়ি)\b/i.test(
+      raw
+    )
+  ) {
+    warnings.push(
+      lang === 'bn'
+        ? '৫ মিনিটের ঝটপট মোডে কাঁচা ডাল-ছোলা সেদ্ধ বা মাছ-মাংস রান্না সম্ভব নয়—দ্রুত তৈরি হয় এমন বিকল্প দেখানো হবে (অথবা "সময়ের বাঁধন নেই" বেছে নিন)।'
+        : 'Raw legumes, meat, or fish cannot cook from scratch in 5 minutes—express-ready alternatives will be used unless you switch to a longer prep window.'
+    );
+  }
+
+  return warnings;
+}
+
 export function PreferenceStudio({
   lang,
   profile,
@@ -33,6 +169,7 @@ export function PreferenceStudio({
   const [openCard, setOpenCard] = useState<
     'cuisine' | 'diet' | 'prep' | 'condition' | null
   >(null);
+  const [showHowItWorks, setShowHowItWorks] = useState(false);
 
   const selectedCuisine =
     CUISINES.find((c) => c.id === profile.cuisine) ?? CUISINES[0];
@@ -43,6 +180,11 @@ export function PreferenceStudio({
   const selectedCondition =
     HEALTH_CONDITIONS.find((c) => c.id === profile.healthCondition) ??
     HEALTH_CONDITIONS[0];
+
+  const conflictWarnings = useMemo(
+    () => detectInputConflicts(profile, lang),
+    [profile, lang]
+  );
 
   const toggleCard = (card: 'cuisine' | 'diet' | 'prep' | 'condition') => {
     setOpenCard((prev) => (prev === card ? null : card));
@@ -72,28 +214,74 @@ export function PreferenceStudio({
       <div className="bg-white border border-[#e2bfb8] rounded-2xl p-6 sm:p-8 lg:p-10 space-y-8 shadow-xs">
         {/* Core 4-Variable Personalisation Studio + Optional Pantry Input */}
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="space-y-1.5">
               <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#2d0b10]">
                 {lang === 'bn'
-                  ? 'আপনার সকালের খাবারের পছন্দ ও সময় নির্ধারণ করুন'
+                  ? 'আপনার সকালের খাবারের পছন্দ ও সময় নির্ধারণ করুন'
                   : 'Personalise Your Morning Preferences & Constraints'}
               </h2>
               <p className="text-sm sm:text-base text-[#4f3733]">
                 {lang === 'bn'
-                  ? 'রান্নার ধরন, খাদ্যাভ্যাস, প্রস্তুতির সময় এবং ব্যক্তিগত উপাদান-সংক্রান্ত পছন্দ বেছে নিন।'
+                  ? 'রান্নার ধরন, খাদ্যাভ্যাস, প্রস্তুতির সময় এবং ব্যক্তিগত উপাদান-সংক্রান্ত পছন্দ বেছে নিন।'
                   : 'Select your preferred cuisine, dietary style, preparation time, and user-supplied ingredient constraints.'}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onOpenMethodology}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#ae2818] hover:underline whitespace-nowrap shrink-0 self-start sm:self-end cursor-pointer"
-            >
-              <Info className="w-3.5 h-3.5" />
-              <span>{t(lang, 'methodologyLinkLabel')}</span>
-            </button>
+
+            <div className="flex flex-wrap items-center gap-3 self-start sm:self-end">
+              <button
+                type="button"
+                onClick={() => setShowHowItWorks((v) => !v)}
+                aria-expanded={showHowItWorks}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#fff0f0] border border-[#e2bfb8] text-xs font-semibold text-[#2d0b10] hover:border-[#ae2818] hover:text-[#ae2818] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Workflow className="w-3.5 h-3.5 text-[#ae2818]" />
+                <span>
+                  {lang === 'bn' ? 'কীভাবে কাজ করে' : 'How NutriDawn Works'}
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-[#8e706b] transition-transform ${
+                    showHowItWorks ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenMethodology}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#ae2818] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Info className="w-3.5 h-3.5" />
+                <span>{t(lang, 'methodologyLinkLabel')}</span>
+              </button>
+            </div>
           </div>
+
+          {/* Points 17 & 18: Collapsible 5-Step Flow + High-Level Structured Instruction Transparency */}
+          {showHowItWorks && (
+            <div className="p-4 sm:p-5 rounded-xl bg-[#fff0f0] border border-[#e2bfb8] space-y-3.5">
+              <div className="flex flex-wrap items-center gap-2">
+                {HOW_IT_WORKS_STEPS.map((step, idx) => (
+                  <div key={step.num} className="flex items-center gap-2">
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#e2bfb8] text-xs font-semibold text-[#2d0b10]">
+                      <span className="w-5 h-5 rounded-full bg-[#ae2818] text-white font-mono text-[11px] flex items-center justify-center shrink-0">
+                        {step.num}
+                      </span>
+                      <span>{lang === 'bn' ? step.bn : step.en}</span>
+                    </div>
+                    {idx < HOW_IT_WORKS_STEPS.length - 1 && (
+                      <ArrowRight className="w-3.5 h-3.5 text-[#a33948] shrink-0" />
+                    )}
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-[#4f3733] leading-relaxed">
+                {lang === 'bn'
+                  ? 'আপনার নির্বাচিত রান্নার ধরন, খাদ্যাভ্যাস, প্রস্তুতির সময় এবং উপাদান-সংক্রান্ত বিধিনিষেধগুলো এআই-এর জন্য সুগঠিত নির্দেশিকায় রূপান্তরিত হয় এবং প্রদর্শনের আগে প্রতিটি পদ গার্ডরেল ও পুষ্টি-হিসাব অনুযায়ী যাচাই করা হয়।'
+                  : 'Your selected preferences, time limits, and ingredient constraints are converted into structured culinary instructions for the AI, and every generated dish passes automated ingredient, timing, and macro consistency checks before display.'}
+              </p>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
             {/* Cuisine */}
@@ -314,6 +502,18 @@ export function PreferenceStudio({
               placeholder={t(lang, 'pantryInputPlaceholder')}
               className="w-full px-4 py-3 rounded-xl bg-[#fff0f0] border border-[#e2bfb8] text-sm text-[#2d0b10] placeholder:text-[#8e706b] focus:bg-white focus:border-[#ae2818] transition-colors"
             />
+
+            {/* Point 24: Graceful conflict / incomplete input warning banner */}
+            {conflictWarnings.length > 0 && (
+              <div className="p-3.5 rounded-xl bg-[#fff6e5] border border-[#d97706]/40 flex items-start gap-2.5 text-xs text-[#78350f] leading-relaxed">
+                <AlertTriangle className="w-4 h-4 text-[#d97706] shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  {conflictWarnings.map((msg, i) => (
+                    <p key={i}>{msg}</p>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

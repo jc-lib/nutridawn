@@ -13,10 +13,9 @@ import {
   ShoppingBasket,
 } from 'lucide-react';
 import type { BasketItem, Language, RecipeOption } from '../types/nutridawn';
-import { QUICK_COMMERCE_PROVIDERS, resolveDishImage } from '../data/config';
+import { resolveDishImage } from '../data/config';
 import { t } from '../data/i18n';
 import { extractStepMinutes, scaleQuantity } from '../utils/scaling';
-import { QuickCommerceLogo } from './QuickCommerceLogos';
 
 interface RecipeDetailProps {
   lang: Language;
@@ -154,7 +153,7 @@ export function RecipeDetail({
       id="recipe-detail-section"
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16"
     >
-      {/* Top Action Bar (PNG Recipe Card + Save + Cook Mode; Print removed) */}
+      {/* Top Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <button
           type="button"
@@ -304,7 +303,7 @@ export function RecipeDetail({
         </div>
       </div>
 
-      {/* Clinical Rationale + Smart Pantry Swap */}
+      {/* Rationale + Smart Pantry Swap */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <div className="bg-white border border-[#e2bfb8] rounded-2xl p-6 space-y-2 shadow-xs">
           <h2 className="font-editorial text-xl font-semibold text-[#ae2818]">
@@ -337,37 +336,39 @@ export function RecipeDetail({
 
       {/* Main Two-Column Cooking Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left: Aisle-Grouped Ingredients & Quick-Commerce */}
+        {/* Left: Clean Aisle-Grouped Ingredients & Basket Selection */}
         <div className="lg:col-span-5 bg-white border border-[#e2bfb8] rounded-2xl p-6 space-y-6 shadow-xs">
           <div className="space-y-1.5">
             <h2 className="font-editorial text-2xl font-semibold text-[#2d0b10]">
               {t(lang, 'ingredientsTitle')}
             </h2>
             <p className="text-xs sm:text-sm text-[#4f3733] leading-relaxed">
-              {t(lang, 'ingredientsHint')}
+              {lang === 'bn'
+                ? 'ঘরে থাকা উপকরণে টিক দিন। না থাকা উপকরণগুলো ঝুড়িতে যোগ করুন এবং ঝুড়ি থেকে আপনার পছন্দের অ্যাপে অর্ডার করুন।'
+                : 'Check items already in your pantry, add missing items to your Morning Basket, and order all essentials together from the Basket.'}
             </p>
           </div>
 
           <div className="space-y-6">
             {aisleGroups.map(([aisle, items]) => (
-              <div key={aisle} className="space-y-2.5">
+              <div key={aisle} className="space-y-2">
                 <h3 className="text-xs font-bold text-[#ae2818] pb-1.5 border-b border-[#ffe1e2]">
                   {aisle}
                 </h3>
-                <ul className="space-y-2.5">
+                <ul className="space-y-2">
                   {items.map((item) => {
                     const hasAtHome = checkedPantry.has(item.index);
                     const inBasket = basketKeys.has(item.basketKey);
                     return (
                       <li
                         key={item.index}
-                        className={`p-3 rounded-xl border transition-colors space-y-2.5 ${
+                        className={`px-3 py-2.5 rounded-xl border transition-colors ${
                           hasAtHome
                             ? 'bg-[#f4fbf6] border-[#bbf7d0] opacity-85'
                             : 'bg-[#fff0f0] border-[#e2bfb8]/65'
                         }`}
                       >
-                        <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center justify-between gap-3">
                           <label className="flex items-start gap-2.5 cursor-pointer flex-1 min-w-0">
                             <input
                               type="checkbox"
@@ -421,23 +422,6 @@ export function RecipeDetail({
                             </button>
                           )}
                         </div>
-
-                        {!hasAtHome && (
-                          <div className="pl-6 flex flex-wrap items-center gap-1.5">
-                            {QUICK_COMMERCE_PROVIDERS.map((prov) => (
-                              <a
-                                key={prov.id}
-                                href={prov.buildUrl(item.englishSearchQuery)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                title={`Search ${item.englishSearchQuery} on ${prov.name}`}
-                                className="inline-block rounded-md overflow-hidden hover:opacity-90 hover:-translate-y-0.5 transition-all shadow-2xs"
-                              >
-                                <QuickCommerceLogo id={prov.id} size="sm" />
-                              </a>
-                            ))}
-                          </div>
-                        )}
                       </li>
                     );
                   })}

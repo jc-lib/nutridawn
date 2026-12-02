@@ -18,7 +18,7 @@ export const STORAGE_KEYS = {
   heroQuoteIndex: 'nutridawn_v2_hero_quote',
 } as const;
 
-export const NUTRIDAWN_LOGO_URL = '/assets/aistudio/nutridawn-logo_64e00610.png';
+export const NUTRIDAWN_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/nutridawn-logo_64e00610.png`;
 
 export const DEFAULT_PROFILE: UserProfile = {
   ageGroup: 'adult',
@@ -254,7 +254,7 @@ export const HEALTH_QUOTES: {
 }[] = [
   {
     en: 'Pairing plant-based iron from poha or greens with fresh vitamin C boosts iron absorption up to threefold.',
-    bn: 'চিঁড়ে বা শাকসবজির আয়রনের সাথে সামান্য লেবুর রস (ভিটামিন সি) মেশালে শরীরে আয়রন শোষণ তিনগুণ পর্যন্ত বেড়ে যায়।',
+    bn: 'চিঁড়ে বা শাকসবজির আয়রনের সাথে সামান্য লেবুর রস (ভিটামিন সি) মেশালে শরীরে আয়রন শোষণ তিনগুণ পর্যন্ত বেড়ে যায়।',
     authorEn: 'ICMR–NIN Morning Nutrition Insight',
     authorBn: 'আইসিএমআর–এনআইএন পুষ্টি তথ্য',
   },
@@ -266,25 +266,25 @@ export const HEALTH_QUOTES: {
   },
   {
     en: 'Seasoning warm breakfasts with roasted cumin, curry leaves, and lemon lets you cut sodium without losing flavor.',
-    bn: 'ভাজা জিরে, কারিপাতা ও লেবুর ব্যবহারে লবণ কমিয়েও সকালের জলখাবার দারুণ সুস্বাদু রাখা যায়।',
+    bn: 'ভাজা জিরে, কারিপাতা ও লেবুর ব্যবহারে লবণ কমিয়েও সকালের জলখাবার দারুণ সুস্বাদু রাখা যায়।',
     authorEn: 'Heart-Smart Kitchen Note',
     authorBn: 'হৃদবান্ধব রান্নাঘর টিপস',
   },
   {
     en: 'Fermented foods like curd, idli, or dosa batter support gut microbiome diversity right at the start of the day.',
-    bn: 'টক দই, ইডলি বা ধোসার মতো ফার্মেন্টেড খাবার দিনের শুরুতেই অন্ত্রের সুস্বাস্থ্য ও হজমশক্তি বাড়ায়।',
+    bn: 'টক দই, ইডলি বা ধোসার মতো ফার্মেন্টেড খাবার দিনের শুরুতেই অন্ত্রের সুস্বাস্থ্য ও হজমশক্তি বাড়ায়।',
     authorEn: 'Gut & Digestive Wellness Guide',
     authorBn: 'হজম ও অন্ত্রের সুস্থতা নির্দেশিকা',
   },
   {
     en: 'Whole pulses like moong dal and roasted chana sattu release glucose gradually, making mornings gentler for diabetics.',
-    bn: 'মুগ ডাল ও ছোলার ছাতুর মতো গোটা শস্য ধীরে ধীরে শর্করা ছাড়ে, যা ডায়াবেটিস রোগীদের সকালের জন্য অত্যন্ত নিরাপদ।',
+    bn: 'মুগ ডাল ও ছোলার ছাতুর মতো গোটা শস্য ধীরে ধীরে শর্করা ছাড়ে, যা ডায়াবেটিস রোগীদের সকালের জন্য অত্যন্ত নিরাপদ।',
     authorEn: 'Low-GI Culinary Guideline',
     authorBn: 'লো-জিআই পুষ্টি নির্দেশিকা',
   },
   {
     en: 'A handful of soaked almonds or flaxseeds alongside your breakfast adds omega-3 fats that support heart and brain health.',
-    bn: 'সকালের জলখাবারের সাথে কয়েকটি ভেজানো কাঠবাদাম বা ভাজা তিসি হৃদযন্ত্র ও মস্তিষ্কের জন্য উপকারী ওমেগা-৩ জোগায়।',
+    bn: 'সকালের জলখাবারের সাথে কয়েকটি ভেজানো কাঠবাদাম বা ভাজা তিসি হৃদযন্ত্র ও মস্তিষ্কের জন্য উপকারী ওমেগা-৩ জোগায়।',
     authorEn: 'IMA Everyday Wellness Tip',
     authorBn: 'আইএমএ দৈনন্দিন স্বাস্থ্য টিপস',
   },
@@ -296,25 +296,26 @@ export const HEALTH_QUOTES: {
   },
   {
     en: 'Warm, lightly cooked grains like daliya or suji upma are gentle on sensitive stomachs across both kids and seniors.',
-    bn: 'হালকা গরম ডালিয়া বা সুজির উপমা শিশু থেকে প্রবীণ—সবার হজমের জন্যই সহজপাচ্য ও আরামদায়ক।',
+    bn: 'হালকা গরম ডালিয়া বা সুজির উপমা শিশু থেকে প্রবীণ—সবার হজমের জন্যই সহজপাচ্য ও আরামদায়ক।',
     authorEn: 'All-Age Kitchen Comfort Note',
-    authorBn: 'সর্ববয়সী সহজপাচ্য পুষ্টি তথ্য',
+    authorBn: 'সর্ববয়সী সহজপাচ্য পুষ্টি তথ্য',
   },
 ];
 
+// Verified Copyleft (CC-BY-SA / Public Domain) Wikimedia Commons Food Photography
 export const STUDIO_IMAGES = {
-  hero: '/src/assets/images/hero_morning_table_1795880206513.jpg',
-  bengali: '/src/assets/images/dish_bengali_heritage_1795880208020.jpg',
-  poha_upma: '/src/assets/images/dish_poha_upma_1796127932299.jpg',
-  chilla_pancake: '/src/assets/images/dish_pan_indian_quick_1795880207738.jpg',
-  doi_chira_bowl: '/src/assets/images/dish_doi_chira_bowl_1796127933785.jpg',
-  khichdi_daliya: '/src/assets/images/dish_khichdi_daliya_1796127934664.jpg',
-  idli_dosa: '/src/assets/images/dish_idli_dosa_1796127936277.jpg',
-  sprout_paneer_bowl: '/src/assets/images/dish_sprout_paneer_bowl_1796127937936.jpg',
-  sattu_toast: '/src/assets/images/dish_sattu_toast_1796127936709.jpg',
-  eggs_toast: '/src/assets/images/dish_protein_eggs_1795880210038.jpg',
-  sweet_oats_bowl: '/src/assets/images/dish_continental_bowl_1795880210393.jpg',
-  paratha_dal: '/src/assets/images/dish_weekend_classic_1795880212513.jpg',
+  hero: 'https://commons.wikimedia.org/wiki/Special:FilePath/Poha_snack.jpg?width=900',
+  bengali: 'https://commons.wikimedia.org/wiki/Special:FilePath/Aloo_Paratha_also_known_as_Batatay_Jo_Phulko.jpg?width=900',
+  poha_upma: 'https://commons.wikimedia.org/wiki/Special:FilePath/Kanda_Poha.jpg?width=900',
+  chilla_pancake: 'https://commons.wikimedia.org/wiki/Special:FilePath/Besan_cheela.jpg?width=900',
+  doi_chira_bowl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Dahi_Chura.jpg?width=900',
+  khichdi_daliya: 'https://commons.wikimedia.org/wiki/Special:FilePath/Moong_Dal_Khichdi.jpg?width=900',
+  idli_dosa: 'https://commons.wikimedia.org/wiki/Special:FilePath/Idli_Sambar.jpg?width=900',
+  sprout_paneer_bowl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sprouted_moong_salad.jpg?width=900',
+  sattu_toast: 'https://commons.wikimedia.org/wiki/Special:FilePath/Avocado_toast_with_poached_egg.jpg?width=900',
+  eggs_toast: 'https://commons.wikimedia.org/wiki/Special:FilePath/Masala_Omelette.jpg?width=900',
+  sweet_oats_bowl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Oatmeal_with_berries.jpg?width=900',
+  paratha_dal: 'https://commons.wikimedia.org/wiki/Special:FilePath/Aloo_Paratha_also_known_as_Batatay_Jo_Phulko.jpg?width=900',
 } as const;
 
 export const HERO_SHOWCASE_SLIDES = [
@@ -329,21 +330,21 @@ export const HERO_SHOWCASE_SLIDES = [
     src: STUDIO_IMAGES.doi_chira_bowl,
     altEn: 'Bengali morning bowl of creamy curd-soaked flattened rice with sliced banana, flaxseeds, and almonds',
     captionEn: 'Bengali Home-Style · Probiotic & Fiber-Rich',
-    captionBn: 'বাঙালি ঘরোয়া সকাল · প্রোবায়োটিক ও ফাইবার সমৃদ্ধ',
+    captionBn: 'বাঙালি ঘরোয়া সকাল · প্রোবায়োটিক ও ফাইবার সমৃদ্ধ',
     timeRange: '5 – 10 min',
   },
   {
     src: STUDIO_IMAGES.poha_upma,
     altEn: 'Fluffy vegetable poha and savory upma with green peas, carrots, roasted peanuts, and lime',
     captionEn: 'Savory Poha & Upma · Light & Iron-Rich',
-    captionBn: 'চিঁড়ের পোলাও ও উপমা · হালকা ও আয়রন সমৃদ্ধ',
+    captionBn: 'চিঁড়ের পোলাও ও উপমা · হালকা ও আয়রন সমৃদ্ধ',
     timeRange: '10 – 15 min',
   },
   {
     src: STUDIO_IMAGES.chilla_pancake,
     altEn: 'Golden savory besan and spinach chilla with mint chutney and spiced curd',
     captionEn: 'Pan-Indian Protein · Low-GI & Low-Salt',
-    captionBn: 'ভারতীয় প্রোটিন পদ · লো-জিআই ও কম লবণ',
+    captionBn: 'ভারতীয় প্রোটিন পদ · লো-জিআই ও কম লবণ',
     timeRange: '10 – 15 min',
   },
   {
@@ -357,14 +358,14 @@ export const HERO_SHOWCASE_SLIDES = [
     src: STUDIO_IMAGES.sweet_oats_bowl,
     altEn: 'Warm spiced rolled oats and chia bowl with toasted almonds, pumpkin seeds, and fresh fruit',
     captionEn: 'Heart-Smart Warm Bowl · Soluble Beta-Glucan',
-    captionBn: 'হৃদবান্ধব ওয়ার্ম বোল · সলিউবল ফাইবার',
+    captionBn: 'হৃদবান্ধব ওয়ার্ম বোল · সলিউবল ফাইবার',
     timeRange: '8 – 12 min',
   },
   {
     src: STUDIO_IMAGES.paratha_dal,
     altEn: 'Wholesome whole-wheat stuffed paratha with light chholar dal and crisp cucumber salad',
     captionEn: 'Weekend Heritage Classic · All-Age Comfort',
-    captionBn: 'ছুটির সকালের ঐতিহ্য · সর্ববয়সী সুষম খাবার',
+    captionBn: 'ছুটির সকালের ঐতিহ্য · সর্ববয়সী সুষম খাবার',
     timeRange: '20 – 30 min',
   },
 ] as const;
@@ -385,15 +386,13 @@ const VISUAL_CATEGORY_MAP: Record<string, string> = {
 function classifyDishText(text: string): string | null {
   const s = text.toLowerCase();
 
-  // 1. Curd / Doi-Chira / Yogurt-Chire bowls (check BEFORE generic chira/poha)
   if (
     /(dahi|doi|curd|yogurt|দই)/.test(s) &&
-    /(chira|chire|chide|poha|চিঁড়ে|চিড়ে|flax|banana|guava|fruit|bowl|parfait|chia)/.test(s)
+    /(chira|chire|chide|poha|চিঁড়ে|চিড়ে|flax|banana|guava|fruit|bowl|parfait|chia)/.test(s)
   ) {
     return STUDIO_IMAGES.doi_chira_bowl;
   }
 
-  // 2. Savory Chilla / Cheela / Crepe / Pancake / Uttapam / Puda (check BEFORE dal/moong/oats/rice)
   if (
     /(chilla|cheela|chila|puda|pudla|pesarattu|uttapam|dhirde|thalipeeth|crepe|pancake|gola\s*ruti|গোলা\s*রুটি|চিল্লা|চিলা|সরুচাকলি|পাটিসাপটা)/.test(
       s
@@ -402,12 +401,10 @@ function classifyDishText(text: string): string | null {
     return STUDIO_IMAGES.chilla_pancake;
   }
 
-  // 3. Steamed Idli / Dosa / Dhokla / Appam / Khaman
   if (/(idli|dosa|dhokla|khaman|appam|paniyaram|handvo|ইডলি|ধোসা|ধোকলা)/.test(s)) {
     return STUDIO_IMAGES.idli_dosa;
   }
 
-  // 4. Eggs (do NOT match vegetarian paneer bhurji!)
   if (
     /(egg|omelet|omlet|poach|shakshuka|frittata|dim\b|ডিম)/.test(s) &&
     !/eggless/.test(s)
@@ -415,14 +412,12 @@ function classifyDishText(text: string): string | null {
     return STUDIO_IMAGES.eggs_toast;
   }
 
-  // 5. Savory Daliya / Khichdi / Pongal / Savory Broken Wheat or Oats Khichdi
-  if (/(khichdi|khichuri|daliya|dalia|broken[- ]wheat|cracked[- ]wheat|pongal|খিচুড়ি|ডালিয়া)/.test(s)) {
+  if (/(khichdi|khichuri|daliya|dalia|broken[- ]wheat|cracked[- ]wheat|pongal|খিচুড়ি|ডালিয়া)/.test(s)) {
     return STUDIO_IMAGES.khichdi_daliya;
   }
 
-  // 6. Savory Poha / Chirer Polao / Chirer Upma / Vegetable Upma / Savory Oats Upma / Muri
   if (
-    /(poha|upma|polao|pulao|chira|chire|chirer|suji|rava|semolina|vermicelli|sevai|jhalmuri|muri|চিঁড়ে|চিঁড়ের|পোলাও|উপমা|সুজি)/.test(
+    /(poha|upma|polao|pulao|chira|chire|chirer|suji|rava|semolina|vermicelli|sevai|jhalmuri|muri|চিঁড়ে|চিঁড়ের|পোলাও|উপমা|সুজি)/.test(
       s
     ) &&
     !/(sweet\s+suji|halwa|sheera|payesh|kheer)/.test(s)
@@ -430,7 +425,6 @@ function classifyDishText(text: string): string | null {
     return STUDIO_IMAGES.poha_upma;
   }
 
-  // 7. Savory Oats (mustard-greens oats, masala oats, veg oats) -> savory upma/khichdi, NOT sweet berries!
   if (
     /(oat|oats|ওটস)/.test(s) &&
     /(savory|savoury|masala|veg|vegetable|spinach|palak|mustard|sarson|peas|pepper|cumin|jeera|curry|onion|tomato|সবজি|মশলা)/.test(
@@ -440,7 +434,6 @@ function classifyDishText(text: string): string | null {
     return STUDIO_IMAGES.khichdi_daliya;
   }
 
-  // 8. Sprouts / Chana Chaat / Salad / Ghugni / Tofu Scramble
   if (
     /(sprout|chaat|salad|ghugni|chana\s+bowl|chickpea|kala\s+chana|tofu\s+scramble|অঙ্কুরিত|স্যালাড|চাট|ঘুগনি)/.test(
       s
@@ -449,7 +442,6 @@ function classifyDishText(text: string): string | null {
     return STUDIO_IMAGES.sprout_paneer_bowl;
   }
 
-  // 9. Sattu Drink / Cooler / Smoothie / Paneer or Avocado Toast / Sandwich
   if (
     /(sattu\s*(drink|cooler|sharbat)|chhatu|ছাতুর\s*শরবত|শরবত|smoothie|toast|sandwich|paneer\s*bhurji|ছানা\s*ভুর্জি|টোস্ট|স্যান্ডউইচ|avocado|hummus)/.test(
       s
@@ -458,7 +450,6 @@ function classifyDishText(text: string): string | null {
     return STUDIO_IMAGES.sattu_toast;
   }
 
-  // 10. Paratha / Roti / Thepla / Luchi / Puri / Roll / Wrap / Dal-Sabzi plate
   if (
     /(paratha|porota|roti|ruti|thepla|luchi|puri|kochuri|radhaballabhi|wrap|roll|torkari|chholar\s+dal|dal\s+tadka|পরোটা|রুটি|লুচি|রোল|তরকারি|ছোলার\s+ডাল)/.test(
       s
@@ -467,21 +458,18 @@ function classifyDishText(text: string): string | null {
     return STUDIO_IMAGES.paratha_dal;
   }
 
-  // 11. Sweet Oats / Chia / Fruit Porridge / Ragi Malt / Muesli / Granola
   if (
-    /(oat|oats|chia|porridge|muesli|granola|berry|berries|fig|apple|ragi|millet|cinnamon|quinoa\s+bowl|পোরিজ|রাগি|ওটস|চিয়া)/.test(
+    /(oat|oats|chia|porridge|muesli|granola|berry|berries|fig|apple|ragi|millet|cinnamon|quinoa\s+bowl|পোরিজ|রাগি|ওটস|চিয়া)/.test(
       s
     )
   ) {
     return STUDIO_IMAGES.sweet_oats_bowl;
   }
 
-  // 12. Standalone Curd / Yogurt bowls
   if (/(dahi|doi|curd|yogurt|দই)/.test(s)) {
     return STUDIO_IMAGES.doi_chira_bowl;
   }
 
-  // 13. Paneer / Dal / Chicken savory fallback
   if (/(paneer|chhena|ছানা|পনির)/.test(s)) {
     return STUDIO_IMAGES.sprout_paneer_bowl;
   }
@@ -499,22 +487,18 @@ export function resolveDishImage(
   >,
   fallbackIndex = 0
 ): string {
-  // Pass 1: High-precision classification on dish title (most reliable single signal)
   const titleMatch = classifyDishText(recipe.title || '');
   if (titleMatch) return titleMatch;
 
-  // Pass 2: Explicit model-provided visualCategory enum (if valid)
   if (recipe.visualCategory && VISUAL_CATEGORY_MAP[recipe.visualCategory]) {
     return VISUAL_CATEGORY_MAP[recipe.visualCategory];
   }
 
-  // Pass 3: Combined title + subtitle + photoKeywords classification
   const combinedMatch = classifyDishText(
     `${recipe.title || ''} ${recipe.subtitle || ''} ${recipe.photoKeywords || ''}`
   );
   if (combinedMatch) return combinedMatch;
 
-  // Pass 4: Prep-time weekend fallback or varied rotation
   if (recipe.prepMinutes >= 20) {
     return STUDIO_IMAGES.paratha_dal;
   }
@@ -528,4 +512,60 @@ export function resolveDishImage(
     STUDIO_IMAGES.sattu_toast,
   ];
   return rotation[fallbackIndex % rotation.length];
+}
+
+// Live Copyleft Image Search via Wikimedia Commons API (CC-BY-SA / Public Domain)
+const COMMONS_IMAGE_CACHE = new Map<string, string>();
+
+export async function fetchCopyleftDishImage(
+  recipe: Pick<
+    RecipeOption,
+    'photoKeywords' | 'title' | 'subtitle' | 'categoryTag' | 'prepMinutes' | 'visualCategory'
+  >,
+  fallbackIndex = 0
+): Promise<string> {
+  const rawQuery = (recipe.photoKeywords || recipe.title || '').trim();
+  const cacheKey = rawQuery.toLowerCase();
+  if (cacheKey && COMMONS_IMAGE_CACHE.has(cacheKey)) {
+    return COMMONS_IMAGE_CACHE.get(cacheKey)!;
+  }
+
+  const fallback = resolveDishImage(recipe, fallbackIndex);
+  if (!rawQuery) return fallback;
+
+  try {
+    const searchQuery = `${rawQuery} food dish`;
+    const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(
+      searchQuery
+    )}&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json&origin=*`;
+
+    const res = await fetch(apiUrl);
+    if (!res.ok) return fallback;
+
+    const data = await res.json();
+    const pages = Object.values(data?.query?.pages || {}) as Array<{
+      title?: string;
+      imageinfo?: Array<{ thumburl?: string; url?: string }>;
+    }>;
+
+    const validPhoto = pages.find((p) => {
+      const title = (p.title || '').toLowerCase();
+      const url = p.imageinfo?.[0]?.thumburl || p.imageinfo?.[0]?.url || '';
+      return (
+        url &&
+        /\.(jpg|jpeg|png|webp)$/i.test(title) &&
+        !/logo|icon|map|diagram|flag|chart/i.test(title)
+      );
+    });
+
+    const chosenUrl =
+      validPhoto?.imageinfo?.[0]?.thumburl ||
+      validPhoto?.imageinfo?.[0]?.url ||
+      fallback;
+
+    COMMONS_IMAGE_CACHE.set(cacheKey, chosenUrl);
+    return chosenUrl;
+  } catch {
+    return fallback;
+  }
 }

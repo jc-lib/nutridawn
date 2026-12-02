@@ -72,13 +72,13 @@ export function HeroSection({
         {/* Left Editorial Column */}
         <div className="lg:col-span-6 flex flex-col justify-between gap-8">
           <div className="space-y-5">
-            <p className="text-sm font-semibold text-[#ae2818]">
+            <p className="text-sm font-semibold text-[#D22701]">
               {t(lang, 'heroKicker')}
             </p>
-            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[3.35rem] leading-[1.12] font-semibold text-[#2d0b10] tracking-tight max-w-xl">
+            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[3.35rem] leading-[1.12] font-semibold text-[#4E070C] tracking-tight max-w-xl">
               {t(lang, 'heroHeading')}
             </h1>
-            <p className="text-base sm:text-lg text-[#4f3733] leading-relaxed max-w-xl">
+            <p className="text-base sm:text-lg text-[#4A2511] leading-relaxed max-w-xl">
               {t(lang, 'heroSubtext')}
             </p>
 
@@ -94,7 +94,7 @@ export function HeroSection({
               <button
                 type="button"
                 onClick={onQuickPantry}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#ffe9e9] border border-[#e2bfb8] text-[#ae2818] text-sm font-semibold hover:bg-[#ffe1e2] hover:border-[#ae2818] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#FDE4CE]/75 border border-[#E2D5CD] text-[#D22701] text-sm font-semibold hover:bg-[#FDE4CE] hover:border-[#FF670E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {t(lang, 'heroCtaSecondary')}
               </button>
@@ -102,19 +102,19 @@ export function HeroSection({
           </div>
 
           {/* Rotating Morning Nutrition Tip with Refresh Button */}
-          <div className="bg-white border border-[#e2bfb8] rounded-xl p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4 shadow-xs">
+          <div className="bg-white border border-[#E2D5CD] rounded-xl p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4 shadow-xs">
             <div className="space-y-1.5">
-              <p className="font-editorial italic text-base text-[#2d0b10] leading-snug">
+              <p className="font-editorial italic text-base text-[#4E070C] leading-snug">
                 “{lang === 'bn' ? quote.bn : quote.en}”
               </p>
-              <p className="text-xs font-semibold text-[#a33948]">
+              <p className="text-xs font-semibold text-[#D99000]">
                 {lang === 'bn' ? quote.authorBn : quote.authorEn}
               </p>
             </div>
             <button
               type="button"
               onClick={handleNextTip}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#ffe9e9] border border-[#e2bfb8] text-xs font-semibold text-[#ae2818] hover:bg-[#ffdad4] hover:border-[#ae2818] transition-colors whitespace-nowrap shrink-0 self-start sm:self-end cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FFF3E8] border border-[#E2D5CD] text-xs font-semibold text-[#D22701] hover:bg-[#FDE4CE] hover:border-[#FF670E] transition-colors whitespace-nowrap shrink-0 self-start sm:self-end cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>{t(lang, 'quoteNextBtn')}</span>
@@ -124,7 +124,7 @@ export function HeroSection({
 
         {/* Right Editorial Food Photography — auto-rotates per session + manual refresh button */}
         <div className="lg:col-span-6">
-          <div className="relative h-full min-h-[280px] sm:min-h-[360px] rounded-2xl overflow-hidden bg-[#ffe9e9] border border-[#e2bfb8]">
+          <div className="relative h-full min-h-[280px] sm:min-h-[360px] rounded-2xl overflow-hidden bg-[#FDE4CE] border border-[#E2D5CD]">
             {!imgError ? (
               <img
                 src={slide.src}
@@ -134,23 +134,23 @@ export function HeroSection({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#fff0f0] to-[#ffdadb]">
-                <span className="font-editorial text-2xl text-[#2d0b10]">
+              <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#FFF3E8] to-[#FDE4CE]">
+                <span className="font-editorial text-2xl text-[#4E070C]">
                   {t(lang, 'brandName')}
                 </span>
-                <span className="text-sm text-[#4f3733] mt-2">
+                <span className="text-sm text-[#4A2511] mt-2">
                   {t(lang, 'tagline')}
                 </span>
               </div>
             )}
 
-            <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#2d0b10]/85 via-[#2d0b10]/40 to-transparent pointer-events-none" />
+            <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#4E070C]/85 via-[#4E070C]/40 to-transparent pointer-events-none" />
             <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-3 text-xs text-white/95">
               <div className="space-y-0.5 min-w-0">
                 <span className="block font-semibold truncate">
                   {lang === 'bn' ? slide.captionBn : slide.captionEn}
                 </span>
-                <span className="block font-mono tabular-nums text-[11px] text-[#ffdad4]">
+                <span className="block font-mono tabular-nums text-[11px] text-[#FDE4CE]">
                   {slide.timeRange}
                 </span>
               </div>
@@ -158,7 +158,7 @@ export function HeroSection({
               <button
                 type="button"
                 onClick={handleNextPhoto}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/90 text-[#ae2818] text-xs font-bold hover:bg-white transition-colors whitespace-nowrap shrink-0 shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/95 text-[#D22701] text-xs font-bold hover:bg-white transition-colors whitespace-nowrap shrink-0 shadow-xs cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>{t(lang, 'heroNextPhotoBtn')}</span>

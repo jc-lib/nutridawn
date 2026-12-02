@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Bookmark, RefreshCw, ShieldCheck } from 'lucide-react';
 import type { Language, RecipeOption } from '../types/nutridawn';
-import { resolveDishImage } from '../data/config';
+import { fetchCopyleftDishImage, resolveDishImage } from '../data/config';
 import { t } from '../data/i18n';
 
 interface OptionsGridProps {
@@ -32,19 +32,45 @@ function DishCard({
   onSelect: () => void;
   onToggleSave: () => void;
 }) {
+  const [imgSrc, setImgSrc] = useState<string>(() =>
+    resolveDishImage(recipe, index)
+  );
   const [imgError, setImgError] = useState(false);
-  const imgSrc = resolveDishImage(recipe, index);
+
+  useEffect(() => {
+    let active = true;
+    setImgError(false);
+    setImgSrc(resolveDishImage(recipe, index));
+
+    fetchCopyleftDishImage(recipe, index).then((url) => {
+      if (active && url) {
+        setImgSrc(url);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [recipe, index]);
 
   return (
     <article className="group bg-white border border-[#e2bfb8] rounded-2xl overflow-hidden flex flex-col shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      {/* 4:3 Editorial Dish Photography */}
+      {/* 4:3 Editorial Copyleft Dish Photography */}
       <div className="relative aspect-[4/3] bg-[#ffe9e9] overflow-hidden">
         {!imgError ? (
           <img
             src={imgSrc}
             alt={recipe.title}
+            loading="lazy"
             referrerPolicy="no-referrer"
-            onError={() => setImgError(true)}
+            onError={() => {
+              const fallback = resolveDishImage(recipe, index);
+              if (imgSrc !== fallback) {
+                setImgSrc(fallback);
+              } else {
+                setImgError(true);
+              }
+            }}
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
           />
         ) : (

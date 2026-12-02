@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ShieldAlert, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, ShieldAlert, Workflow, X } from 'lucide-react';
 import type { Language } from '../types/nutridawn';
 
 interface MethodologyModalProps {
@@ -17,6 +17,34 @@ interface StandardRow {
   excludedEn: string;
   excludedBn: string;
 }
+
+const HOW_IT_WORKS_STEPS = [
+  {
+    num: '1',
+    en: 'Preferences & Pantry',
+    bn: 'পছন্দ ও ঘরের উপকরণ',
+  },
+  {
+    num: '2',
+    en: 'Constraint & Safety Check',
+    bn: 'বিধিনিষেধ ও নিরাপত্তা যাচাই',
+  },
+  {
+    num: '3',
+    en: 'AI Generates 3 Options',
+    bn: 'এআই ৩টি পদ তৈরি করে',
+  },
+  {
+    num: '4',
+    en: 'Guardrail & Macro Match',
+    bn: 'গার্ডরেল ও পুষ্টি মিল',
+  },
+  {
+    num: '5',
+    en: 'Recipes + Grocery Options',
+    bn: 'রেসিপি ও বাজারের তালিকা',
+  },
+];
 
 const CONSTRAINT_TABLE: StandardRow[] = [
   {
@@ -85,8 +113,8 @@ const FAQ_ITEMS = [
   {
     qEn: 'How does NutriDawn personalise recipes and enforce runtime guardrails?',
     qBn: 'NutriDawn কীভাবে রেসিপি সাজায় এবং রানটাইম গার্ডরেল যাচাই করে?',
-    aEn: 'NutriDawn combines LLM generation (via free built-in Cloudflare proxy or optional BYOK Groq/Gemini keys) with a deterministic client-side validator (validateMealPlan) before any meal card renders. It checks: (1) strict user-supplied ingredient exclusions and dietary rules, (2) calorie ceilings and ≥ 10g protein floors, (3) 4-4-9 macro math consistency (auto-correcting >15% drift), (4) realistic ≤ 5-minute express prep limits, and (5) regional cuisine purity. If a draft fails, NutriDawn automatically retries once with violation feedback or falls back to verified offline classics.',
-    aBn: 'NutriDawn এআই জেনারেশনের (ফ্রি ক্লাউডফ্লেয়ার প্রক্সি বা ঐচ্ছিক Groq/Gemini কী) সাথে ব্রাউজারে একটি নির্ধারিত রানটাইম ভ্যালিডেটর (validateMealPlan) চালায়। কার্ড দেখানোর আগে এটি যাচাই করে: (১) বর্জিত উপকরণ ও খাদ্যাভ্যাস, (২) ক্যালোরি সীমা ও ন্যূনতম ১০g প্রোটিন, (৩) ৪-৪-৯ ম্যাক্রো গণিতের নির্ভুলতা, (৪) ৫ মিনিটের ঝটপট সময়ের বাস্তবতা এবং (৫) আঞ্চলিক খাবারের বিশুদ্ধতা। কোনো ত্রুটি ধরা পড়লে স্বয়ংক্রিয়ভাবে একবার পুনরায় চেষ্টা করে অথবা যাচাইকৃত অফলাইন পদ দেখায়।',
+    aEn: 'Your selected preferences, time limits, and ingredient constraints are converted into structured culinary instructions for the AI (via free built-in Cloudflare proxy or optional BYOK Groq/Gemini keys). Before any meal card renders, a deterministic client-side validator (validateMealPlan) checks: (1) strict user-supplied ingredient exclusions and dietary rules, (2) calorie ceilings and ≥ 10g protein floors, (3) 4-4-9 macro math consistency (auto-correcting >15% drift), (4) ingredient-to-step cross-verification and realistic prep durations, and (5) regional cuisine purity. If a draft fails, NutriDawn automatically retries once with violation feedback or falls back to verified offline classics.',
+    aBn: 'আপনার নির্বাচিত পছন্দ, প্রস্তুতির সময় এবং উপাদান-সংক্রান্ত বিধিনিষেধ এআই-এর জন্য সুগঠিত নির্দেশিকায় রূপান্তরিত হয় (ফ্রি ক্লাউডফ্লেয়ার প্রক্সি বা ঐচ্ছিক Groq/Gemini কী-এর মাধ্যমে)। কার্ড দেখানোর আগে ব্রাউজারের নির্ধারিত ভ্যালিডেটর (validateMealPlan) যাচাই করে: (১) বর্জিত উপকরণ ও খাদ্যাভ্যাস, (২) ক্যালোরি সীমা ও ন্যূনতম ১০g প্রোটিন, (৩) ৪-৪-৯ ম্যাক্রো গণিতের নির্ভুলতা, (৪) উপকরণ ও রান্নার ধাপের পারস্পরিক মিল এবং বাস্তবসম্মত সময়, এবং (৫) আঞ্চলিক খাবারের বিশুদ্ধতা। কোনো ত্রুটি ধরা পড়লে স্বয়ংক্রিয়ভাবে একবার পুনরায় চেষ্টা করে অথবা যাচাইকৃত অফলাইন পদ দেখায়।',
   },
   {
     qEn: 'How accurate are the calories, protein, carbs, and fat numbers?',
@@ -149,6 +177,40 @@ export function MethodologyModal({ lang, onClose }: MethodologyModalProps) {
 
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-8">
+          {/* Points 17 & 18: 5-Step How NutriDawn Works Flow */}
+          <div className="p-4 sm:p-5 rounded-xl bg-white border border-[#e2bfb8] space-y-3.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#ae2818]">
+              <Workflow className="w-4 h-4 shrink-0" />
+              <span>
+                {lang === 'bn'
+                  ? 'NutriDawn কীভাবে কাজ করে (৫-ধাপ প্রক্রিয়া)'
+                  : 'How NutriDawn Works — 5-Step Personalised Pipeline'}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {HOW_IT_WORKS_STEPS.map((step, idx) => (
+                <div key={step.num} className="flex items-center gap-2">
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#fff0f0] border border-[#e2bfb8] text-xs font-semibold text-[#2d0b10]">
+                    <span className="w-5 h-5 rounded-full bg-[#ae2818] text-white font-mono text-[11px] flex items-center justify-center shrink-0">
+                      {step.num}
+                    </span>
+                    <span>{lang === 'bn' ? step.bn : step.en}</span>
+                  </div>
+                  {idx < HOW_IT_WORKS_STEPS.length - 1 && (
+                    <ArrowRight className="w-3.5 h-3.5 text-[#a33948] shrink-0" />
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <p className="text-xs sm:text-sm text-[#4f3733] leading-relaxed">
+              {lang === 'bn'
+                ? 'আপনার নির্বাচিত পছন্দ, প্রস্তুতির সময় এবং উপাদান-সংক্রান্ত বিধিনিষেধগুলো এআই-এর জন্য সুগঠিত নির্দেশিকায় রূপান্তরিত হয়—যাতে প্রতিটি সুপারিশ আপনার রান্নাঘরের সময় ও চাহিদার সাথে সামঞ্জস্যপূর্ণ থাকে।'
+                : 'Your selected preferences, preparation window, and ingredient constraints are translated into structured culinary instructions for the AI—ensuring every suggestion respects your kitchen schedule and dietary rules without exposing raw system prompts.'}
+            </p>
+          </div>
+
           {/* Critical Scope Notice */}
           <div className="p-4 sm:p-5 rounded-xl bg-[#ffdadb]/65 border border-[#a33948]/40 flex items-start gap-3.5">
             <ShieldAlert className="w-5 h-5 text-[#ae2818] shrink-0 mt-0.5" />
@@ -161,7 +223,7 @@ export function MethodologyModal({ lang, onClose }: MethodologyModalProps) {
               <p className="text-[#4f3733] leading-relaxed">
                 {lang === 'bn'
                   ? 'NutriDawn একটি পার্সোনালাইজড ব্রেকফাস্ট প্ল্যানার, যা আপনার পছন্দ ও উপাদান-সংক্রান্ত বিধিনিষেধ অনুযায়ী সকালের খাবারের পরিকল্পনায় সাহায্য করে। এখানে প্রদত্ত পুষ্টির মান আনুমানিক (±১০–১৫% তারতম্য হতে পারে) এবং এটি কোনো চিকিৎসক বা ডায়েটিশিয়ানের বিকল্প নয়।'
-                  : 'NutriDawn is an intelligent personalised breakfast planner that filters recipes based on user-supplied preferences and ingredient constraints. All calorie, protein, carb, and fat figures are culinary estimates (±10–15% real-world variance) rather than laboratory measurements, and never replace individualized care from a physician or registered dietitian.'}
+                  : 'NutriDawn is an intelligent personalised breakfast planner that filters recipes based on user-supplied preferences and ingredient constraints. All calorie, protein, carb, and fat figures are culinary estimates (±10–15% real-world variance) rather than laboratory measurements, and never replace individualized care from your physician or registered dietitian.'}
               </p>
             </div>
           </div>

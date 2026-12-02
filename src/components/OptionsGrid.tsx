@@ -121,8 +121,8 @@ function DishCard({
           </div>
 
           {recipe.guardrailVerified && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#eef9f1] border border-[#b7e1c4] text-[11px] font-semibold text-[#1b6b38]">
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEF9C3] border border-[#FACC15] text-[11px] font-semibold text-[#713F12]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#A16207] shrink-0" />
               <span>
                 {lang === 'bn'
                   ? 'নিরাপদ ও ক্যালোরি যাচাইকৃত'

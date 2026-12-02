@@ -114,19 +114,19 @@ const FAQ_ITEMS = [
     qEn: 'How does NutriDawn personalise recipes and enforce runtime guardrails?',
     qBn: 'NutriDawn কীভাবে রেসিপি সাজায় এবং রানটাইম গার্ডরেল যাচাই করে?',
     aEn: 'Your selected preferences, time limits, and ingredient constraints are converted into structured culinary instructions for the AI (via free built-in Cloudflare proxy or optional BYOK Groq/Gemini keys). Before any meal card renders, a deterministic client-side validator (validateMealPlan) checks: (1) strict user-supplied ingredient exclusions and dietary rules, (2) calorie ceilings and ≥ 10g protein floors, (3) 4-4-9 macro math consistency (auto-correcting >15% drift), (4) ingredient-to-step cross-verification and realistic prep durations, and (5) regional cuisine purity. If a draft fails, NutriDawn automatically retries once with violation feedback or falls back to verified offline classics.',
-    aBn: 'আপনার নির্বাচিত পছন্দ, প্রস্তুতির সময় এবং উপাদান-সংক্রান্ত বিধিনিষেধ এআই-এর জন্য সুগঠিত নির্দেশিকায় রূপান্তরিত হয় (ফ্রি ক্লাউডফ্লেয়ার প্রক্সি বা ঐচ্ছিক Groq/Gemini কী-এর মাধ্যমে)। কার্ড দেখানোর আগে ব্রাউজারের নির্ধারিত ভ্যালিডেটর (validateMealPlan) যাচাই করে: (১) বর্জিত উপকরণ ও খাদ্যাভ্যাস, (২) ক্যালোরি সীমা ও ন্যূনতম ১০g প্রোটিন, (৩) ৪-৪-৯ ম্যাক্রো গণিতের নির্ভুলতা, (৪) উপকরণ ও রান্নার ধাপের পারস্পরিক মিল এবং বাস্তবসম্মত সময়, এবং (৫) আঞ্চলিক খাবারের বিশুদ্ধতা। কোনো ত্রুটি ধরা পড়লে স্বয়ংক্রিয়ভাবে একবার পুনরায় চেষ্টা করে অথবা যাচাইকৃত অফলাইন পদ দেখায়।',
+    aBn: 'আপনার নির্বাচিত পছন্দ, প্রস্তুতির সময় এবং উপাদান-সংক্রান্ত বিধিনিষেধ এআই-এর জন্য সুগঠিত নির্দেশিকায় রূপান্তরিত হয় (ফ্রি ক্লাউডফ্লেয়ার প্রক্সি বা ঐচ্ছিক Groq/Gemini কী-এর মাধ্যমে)। কার্ড দেখানোর আগে ব্রাউজারের নির্ধারিত ভ্যালিডেটর (validateMealPlan) যাচাই করে: (১) বর্জিত উপকরণ ও খাদ্যাভ্যাস, (২) ক্যালোরি সীমা ও ন্যূনতম ১০g প্রোটিন, (৩) ৪-৪-৯ ম্যাক্রো গণিতের নির্ভুলতা, (৪) উপকরণ ও রান্নার ধাপের পারস্পরিক মিল এবং বাস্তবসম্মত সময়, এবং (৫) আঞ্চলিক খাবারের বিশুদ্ধতা। কোনো ত্রুটি ধরা পড়লে স্বয়ংক্রিয়ভাবে একবার পুনরায় চেষ্টা করে অথবা যাচাইকৃত অফলাইন পদ দেখায়।',
   },
   {
     qEn: 'How accurate are the calories, protein, carbs, and fat numbers?',
     qBn: 'ক্যালরি, প্রোটিন, শর্করা ও ফ্যাটের হিসাব কতটা নির্ভুল?',
     aEn: 'Macro figures are culinary planning estimates aligned with standard food composition references (ICMR–NIN Indian Food Composition Tables and USDA FoodData Central) and checked against the 4-4-9 Atwater factor. Because home spoon sizes, grain brands, and cooking oil pours vary, real-world values typically have a ±10% to ±15% variance. Treat them as practical everyday planning guides—not laboratory assays.',
-    aBn: 'পুষ্টির হিসাবগুলো ICMR–NIN এবং USDA খাদ্য-পুষ্টি সারণীর ভিত্তিতে আনুমানিক পরিকল্পনা নির্দেশিকা এবং ৪-৪-৯ সূত্র অনুযায়ী যাচাইকৃত। ঘরের চামচের মাপ, ব্র্যান্ড বা তেলের পরিমাণের তারতম্যে প্রকৃত মান ±১০% থেকে ±১৫% কমবেশি হতে পারে। এগুলো দৈনন্দিন পরিকল্পনার সহায়ক, ল্যাবরেটরি পরিমাপ নয়।',
+    aBn: 'পুষ্টির হিসাবগুলো ICMR–NIN এবং USDA খাদ্য-পুষ্টি সারণীর ভিত্তিতে আনুমানিক পরিকল্পনা নির্দেশিকা এবং ৪-৪-৯ সূত্র অনুযায়ী যাচাইকৃত। ঘরের চামচের মাপ, ব্র্যান্ড বা তেলের পরিমাণের তারতম্যে প্রকৃত মান ±১০% থেকে ±১৫% কমবেশি হতে পারে। এগুলো দৈনন্দিন পরিকল্পনার সহায়ক, ল্যাবরেটরি পরিমাপ নয়।',
   },
   {
     qEn: 'What is NutriDawn NOT designed for? (Scope & Boundaries)',
     qBn: 'কোন কোন ক্ষেত্রে NutriDawn ব্যবহার করা উচিত নয়?',
     aEn: 'NutriDawn is a personalised breakfast planning tool—not an AI dietitian or medical nutrition therapy system. User-supplied dietary constraints filter ingredients for everyday convenience, but you should NOT rely solely on this app for: (1) Stage 3–5 Chronic Kidney Disease (strict potassium/phosphorus/fluid caps), (2) Severe anaphylactic food allergies (always verify packaged labels for nuts, gluten, dairy, soy, or eggs), (3) Type 1 diabetes insulin-to-carb dosing, (4) Clinical pregnancy/gestational prescriptions, or (5) Oncology, liver failure, or post-surgical recovery diets.',
-    aBn: 'NutriDawn একটি পার্সোনালাইজড ব্রেকফাস্ট প্ল্যানার—এটি কোনো এআই ডায়েটিশিয়ান বা চিকিৎসা-প্রেসক্রিপশন সিস্টেম নয়। নিম্নলিখিত ক্ষেত্রে শুধুমাত্র এই অ্যাপের ওপর নির্ভর করবেন না: (১) কিডনির জটিল রোগ (পটাশিয়াম/ফসফরাস সীমাবদ্ধতা), (২) তীব্র ফুড অ্যালার্জি (প্যাকেটের লেবেল অবশ্যই যাচাই করুন), (৩) টাইপ-১ ডায়াবেটিসের ইনসুলিন ডোজ নির্ধারণ, (৪) গর্ভাবস্থার বিশেষ ক্লিনিক্যাল ডায়েট, অথবা (৫) ক্যান্সার, লিভার বা অপারেশন-পরবর্তী বিশেষ পথ্য।',
+    aBn: 'NutriDawn একটি পার্সোনালাইজড ব্রেকফাস্ট প্ল্যানার—এটি কোনো এআই ডায়েটিশিয়ান বা চিকিৎসা-প্রেসক্রিপশন সিস্টেম নয়। নিম্নলিখিত ক্ষেত্রে শুধুমাত্র এই অ্যাপের ওপর নির্ভর করবেন না: (১) কিডনির জটিল রোগ (পটাশিয়াম/ফসফরাস সীমাবদ্ধতা), (২) তীব্র ফুড অ্যালার্জি (প্যাকেটের লেবেল অবশ্যই যাচাই করুন), (৩) টাইপ-১ ডায়াবেটিসের ইনসুলিন ডোজ নির্ধারণ, (৪) গর্ভাবস্থার বিশেষ ক্লিনিক্যাল ডায়েট, অথবা (৫) ক্যান্সার, লিভার বা অপারেশন-পরবর্তী বিশেষ পথ্য।',
   },
   {
     qEn: 'Are the offline Pantry Classics suitable for everyday household use?',
@@ -148,18 +148,18 @@ export function MethodologyModal({ lang, onClose }: MethodologyModalProps) {
           ? 'পুষ্টি মানদণ্ড, পদ্ধতি ও ডিসক্লেমার'
           : 'Nutrition Standards, Methodology & Disclaimer'
       }
-      className="fixed inset-0 z-50 bg-[#2d0b10]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#4E070C]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
     >
-      <div className="bg-[#fff8f7] border border-[#e2bfb8] rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden my-auto">
+      <div className="bg-[#FFF9F3] border border-[#E2D5CD] rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden my-auto">
         {/* Header */}
-        <div className="px-6 py-5 border-b border-[#e2bfb8] bg-[#fff0f0] flex items-center justify-between gap-4 shrink-0">
+        <div className="px-6 py-5 border-b border-[#E2D5CD] bg-[#FFF3E8] flex items-center justify-between gap-4 shrink-0">
           <div>
-            <h2 className="font-editorial text-2xl font-bold text-[#ae2818]">
+            <h2 className="font-editorial text-2xl font-bold text-[#D22701]">
               {lang === 'bn'
                 ? 'পরিকল্পনা পদ্ধতি, গার্ডরেল ও ডিসক্লেমার'
                 : 'Planning Methodology, Guardrails & Disclaimer'}
             </h2>
-            <p className="text-xs sm:text-sm text-[#4f3733] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#4A2511] mt-0.5">
               {lang === 'bn'
                 ? 'কীভাবে সকালের পদ সাজানো হয়, কী যাচাই করা হয় এবং আমাদের সীমাবদ্ধতা কী।'
                 : 'Full transparency on how breakfast ideas are personalised, enforced runtime guardrails, and scope boundaries.'}
@@ -169,7 +169,7 @@ export function MethodologyModal({ lang, onClose }: MethodologyModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="w-9 h-9 rounded-lg bg-white border border-[#e2bfb8] flex items-center justify-center text-[#ae2818] hover:bg-[#ffe1e2] shrink-0 cursor-pointer"
+            className="w-9 h-9 rounded-lg bg-white border border-[#E2D5CD] flex items-center justify-center text-[#D22701] hover:bg-[#FDE4CE] transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -178,12 +178,12 @@ export function MethodologyModal({ lang, onClose }: MethodologyModalProps) {
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-8">
           {/* Points 17 & 18: 5-Step How NutriDawn Works Flow */}
-          <div className="p-4 sm:p-5 rounded-xl bg-white border border-[#e2bfb8] space-y-3.5">
-            <div className="flex items-center gap-2 text-sm font-bold text-[#ae2818]">
+          <div className="p-4 sm:p-5 rounded-xl bg-white border border-[#E2D5CD] space-y-3.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#D22701]">
               <Workflow className="w-4 h-4 shrink-0" />
               <span>
                 {lang === 'bn'
-                  ? 'NutriDawn কীভাবে কাজ করে (৫-ধাপ প্রক্রিয়া)'
+                  ? 'NutriDawn কীভাবে কাজ করে (৫-ধাপ প্রক্রিয়া)'
                   : 'How NutriDawn Works — 5-Step Personalised Pipeline'}
               </span>
             </div>
@@ -191,38 +191,38 @@ export function MethodologyModal({ lang, onClose }: MethodologyModalProps) {
             <div className="flex flex-wrap items-center gap-2">
               {HOW_IT_WORKS_STEPS.map((step, idx) => (
                 <div key={step.num} className="flex items-center gap-2">
-                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#fff0f0] border border-[#e2bfb8] text-xs font-semibold text-[#2d0b10]">
-                    <span className="w-5 h-5 rounded-full bg-[#ae2818] text-white font-mono text-[11px] flex items-center justify-center shrink-0">
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#FFF3E8] border border-[#E2D5CD] text-xs font-semibold text-[#4E070C]">
+                    <span className="w-5 h-5 rounded-full bg-[#D22701] text-white font-mono text-[11px] flex items-center justify-center shrink-0">
                       {step.num}
                     </span>
                     <span>{lang === 'bn' ? step.bn : step.en}</span>
                   </div>
                   {idx < HOW_IT_WORKS_STEPS.length - 1 && (
-                    <ArrowRight className="w-3.5 h-3.5 text-[#a33948] shrink-0" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#FF670E] shrink-0" />
                   )}
                 </div>
               ))}
             </div>
 
-            <p className="text-xs sm:text-sm text-[#4f3733] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#4A2511] leading-relaxed">
               {lang === 'bn'
-                ? 'আপনার নির্বাচিত পছন্দ, প্রস্তুতির সময় এবং উপাদান-সংক্রান্ত বিধিনিষেধগুলো এআই-এর জন্য সুগঠিত নির্দেশিকায় রূপান্তরিত হয়—যাতে প্রতিটি সুপারিশ আপনার রান্নাঘরের সময় ও চাহিদার সাথে সামঞ্জস্যপূর্ণ থাকে।'
+                ? 'আপনার নির্বাচিত পছন্দ, প্রস্তুতির সময় এবং উপাদান-সংক্রান্ত বিধিনিষেধগুলো এআই-এর জন্য সুগঠিত নির্দেশিকায় রূপান্তরিত হয়—যাতে প্রতিটি সুপারিশ আপনার রান্নাঘরের সময় ও চাহিদার সাথে সামঞ্জস্যপূর্ণ থাকে।'
                 : 'Your selected preferences, preparation window, and ingredient constraints are translated into structured culinary instructions for the AI—ensuring every suggestion respects your kitchen schedule and dietary rules without exposing raw system prompts.'}
             </p>
           </div>
 
           {/* Critical Scope Notice */}
-          <div className="p-4 sm:p-5 rounded-xl bg-[#ffdadb]/65 border border-[#a33948]/40 flex items-start gap-3.5">
-            <ShieldAlert className="w-5 h-5 text-[#ae2818] shrink-0 mt-0.5" />
-            <div className="space-y-1 text-sm text-[#2d0b10]">
+          <div className="p-4 sm:p-5 rounded-xl bg-[#FDE4CE]/70 border border-[#D99000]/45 flex items-start gap-3.5">
+            <ShieldAlert className="w-5 h-5 text-[#D22701] shrink-0 mt-0.5" />
+            <div className="space-y-1 text-sm text-[#4E070C]">
               <p className="font-bold">
                 {lang === 'bn'
                   ? 'গুরুত্বপূর্ণ ব্যবহার-সীমা ও ডিসক্লেমার'
                   : 'Important Scope & Non-Medical Boundary'}
               </p>
-              <p className="text-[#4f3733] leading-relaxed">
+              <p className="text-[#4A2511] leading-relaxed">
                 {lang === 'bn'
-                  ? 'NutriDawn একটি পার্সোনালাইজড ব্রেকফাস্ট প্ল্যানার, যা আপনার পছন্দ ও উপাদান-সংক্রান্ত বিধিনিষেধ অনুযায়ী সকালের খাবারের পরিকল্পনায় সাহায্য করে। এখানে প্রদত্ত পুষ্টির মান আনুমানিক (±১০–১৫% তারতম্য হতে পারে) এবং এটি কোনো চিকিৎসক বা ডায়েটিশিয়ানের বিকল্প নয়।'
+                  ? 'NutriDawn একটি পার্সোনালাইজড ব্রেকফাস্ট প্ল্যানার, যা আপনার পছন্দ ও উপাদান-সংক্রান্ত বিধিনিষেধ অনুযায়ী সকালের খাবারের পরিকল্পনায় সাহায্য করে। এখানে প্রদত্ত পুষ্টির মান আনুমানিক (±১০–১৫% তারতম্য হতে পারে) এবং এটি কোনো চিকিৎসক বা ডায়েটিশিয়ানের বিকল্প নয়।'
                   : 'NutriDawn is an intelligent personalised breakfast planner that filters recipes based on user-supplied preferences and ingredient constraints. All calorie, protein, carb, and fat figures are culinary estimates (±10–15% real-world variance) rather than laboratory measurements, and never replace individualized care from your physician or registered dietitian.'}
               </p>
             </div>
@@ -230,15 +230,15 @@ export function MethodologyModal({ lang, onClose }: MethodologyModalProps) {
 
           {/* Dietary Constraints Reference Table */}
           <div className="space-y-3">
-            <h3 className="font-editorial text-xl font-semibold text-[#2d0b10]">
+            <h3 className="font-editorial text-xl font-semibold text-[#4E070C]">
               {lang === 'bn'
-                ? 'খাদ্য ও উপাদান পছন্দ অনুযায়ী গার্ডরেল তালিকা'
+                ? 'খাদ্য ও উপাদান পছন্দ অনুযায়ী গার্ডরেল তালিকা'
                 : 'User-Supplied Dietary Constraints & Enforced Runtime Guardrails'}
             </h3>
-            <div className="overflow-x-auto rounded-xl border border-[#e2bfb8] bg-white">
+            <div className="overflow-x-auto rounded-xl border border-[#E2D5CD] bg-white">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr className="bg-[#fff0f0] border-b border-[#e2bfb8] text-[#ae2818]">
+                  <tr className="bg-[#FFF3E8] border-b border-[#E2D5CD] text-[#D22701]">
                     <th className="py-3 px-4 font-bold">
                       {lang === 'bn' ? 'উপাদান পছন্দ' : 'Dietary Constraint'}
                     </th>
@@ -253,19 +253,19 @@ export function MethodologyModal({ lang, onClose }: MethodologyModalProps) {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ffe1e2]">
+                <tbody className="divide-y divide-[#E2D5CD]">
                   {CONSTRAINT_TABLE.map((row) => (
                     <tr key={row.modeEn} className="align-top">
-                      <td className="py-3 px-4 font-semibold text-[#2d0b10]">
+                      <td className="py-3 px-4 font-semibold text-[#4E070C]">
                         {lang === 'bn' ? row.modeBn : row.modeEn}
                       </td>
-                      <td className="py-3 px-4 text-[#4f3733]">
+                      <td className="py-3 px-4 text-[#4A2511]">
                         {lang === 'bn' ? row.refBn : row.refEn}
                       </td>
-                      <td className="py-3 px-4 text-[#4f3733] font-mono tabular-nums text-xs">
+                      <td className="py-3 px-4 text-[#4A2511] font-mono tabular-nums text-xs">
                         {lang === 'bn' ? row.limitsBn : row.limitsEn}
                       </td>
-                      <td className="py-3 px-4 text-[#a33948]">
+                      <td className="py-3 px-4 text-[#D99000] font-medium">
                         {lang === 'bn' ? row.excludedBn : row.excludedEn}
                       </td>
                     </tr>
@@ -277,7 +277,7 @@ export function MethodologyModal({ lang, onClose }: MethodologyModalProps) {
 
           {/* Transparent FAQ Accordion */}
           <div className="space-y-3">
-            <h3 className="font-editorial text-xl font-semibold text-[#2d0b10]">
+            <h3 className="font-editorial text-xl font-semibold text-[#4E070C]">
               {lang === 'bn'
                 ? 'প্রায়শই জিজ্ঞাসিত প্রশ্ন (পদ্ধতি ও সীমাবদ্ধতা)'
                 : 'Frequently Asked Questions — Methodology & Limitations'}
@@ -288,25 +288,25 @@ export function MethodologyModal({ lang, onClose }: MethodologyModalProps) {
                 return (
                   <div
                     key={idx}
-                    className="rounded-xl bg-white border border-[#e2bfb8] overflow-hidden"
+                    className="rounded-xl bg-white border border-[#E2D5CD] overflow-hidden"
                   >
                     <button
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
                       aria-expanded={isOpen}
-                      className="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 cursor-pointer hover:bg-[#fff0f0]/60 transition-colors"
+                      className="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 cursor-pointer hover:bg-[#FFF3E8]/75 transition-colors"
                     >
-                      <span className="text-sm font-bold text-[#2d0b10]">
+                      <span className="text-sm font-bold text-[#4E070C]">
                         {lang === 'bn' ? item.qBn : item.qEn}
                       </span>
                       <ChevronDown
-                        className={`w-4 h-4 text-[#ae2818] shrink-0 transition-transform ${
+                        className={`w-4 h-4 text-[#D22701] shrink-0 transition-transform ${
                           isOpen ? 'rotate-180' : ''
                         }`}
                       />
                     </button>
                     {isOpen && (
-                      <div className="px-4 pb-4 pt-1 text-sm text-[#4f3733] leading-relaxed border-t border-[#ffe1e2]">
+                      <div className="px-4 pb-4 pt-1 text-sm text-[#4A2511] leading-relaxed border-t border-[#E2D5CD]">
                         {lang === 'bn' ? item.aBn : item.aEn}
                       </div>
                     )}

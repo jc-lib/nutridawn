@@ -2,10 +2,8 @@ import { useState } from 'react';
 import { ChevronDown, Info, Lock, RotateCcw, Sparkles } from 'lucide-react';
 import type { Language, UserProfile } from '../types/nutridawn';
 import {
-  AGE_GROUPS,
   CUISINES,
   DIET_TYPES,
-  GENDERS,
   HEALTH_CONDITIONS,
   PREP_TIMES,
 } from '../data/config';
@@ -36,10 +34,6 @@ export function PreferenceStudio({
     'cuisine' | 'diet' | 'prep' | 'condition' | null
   >(null);
 
-  const selectedAge =
-    AGE_GROUPS.find((a) => a.id === profile.ageGroup) ?? AGE_GROUPS[3];
-  const selectedGender =
-    GENDERS.find((g) => g.id === profile.gender) ?? GENDERS[2];
   const selectedCuisine =
     CUISINES.find((c) => c.id === profile.cuisine) ?? CUISINES[0];
   const selectedDiet =
@@ -75,96 +69,20 @@ export function PreferenceStudio({
         </div>
       )}
 
-      <div className="bg-white border border-[#e2bfb8] rounded-2xl p-6 sm:p-8 lg:p-10 space-y-10 shadow-xs">
-        {/* Step 01: Life Stage & Gender */}
-        <div className="space-y-6">
-          <div className="space-y-1.5">
-            <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#2d0b10]">
-              {t(lang, 'step1Num')}. {t(lang, 'step1Title')}
-            </h2>
-            <p className="text-sm sm:text-base text-[#4f3733]">
-              {t(lang, 'step1Sub')}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Gender segmented control */}
-            <div className="lg:col-span-4 space-y-2.5">
-              <label className="block text-xs font-semibold text-[#8e706b]">
-                {t(lang, 'genderLabel')}
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {GENDERS.map((g) => {
-                  const active = profile.gender === g.id;
-                  return (
-                    <button
-                      key={g.id}
-                      type="button"
-                      onClick={() => onChangeProfile({ ...profile, gender: g.id })}
-                      className={`px-3.5 py-2 rounded-lg text-sm font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        active
-                          ? 'bg-[#a33948] text-white border-[#a33948]'
-                          : 'bg-[#fff0f0] text-[#2d0b10] border-[#e2bfb8] hover:bg-[#ffe1e2] hover:border-[#ae2818]'
-                      }`}
-                    >
-                      {lang === 'bn' ? g.labelBn : g.labelEn}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Age groups */}
-            <div className="lg:col-span-8 space-y-2.5">
-              <label className="block text-xs font-semibold text-[#8e706b]">
-                {t(lang, 'ageLabel')}
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {AGE_GROUPS.map((age) => {
-                  const active = profile.ageGroup === age.id;
-                  return (
-                    <button
-                      key={age.id}
-                      type="button"
-                      onClick={() => onChangeProfile({ ...profile, ageGroup: age.id })}
-                      className={`px-3.5 py-2 rounded-lg text-sm font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        active
-                          ? 'bg-[#ae2818] text-white border-[#ae2818]'
-                          : 'bg-[#fff0f0] text-[#2d0b10] border-[#e2bfb8] hover:bg-[#ffe1e2] hover:border-[#ae2818]'
-                      }`}
-                    >
-                      {lang === 'bn' ? age.labelBn : age.labelEn}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Live Baseline Nutrition Preview */}
-          <div className="p-4 rounded-xl bg-[#fff0f0] border border-[#e2bfb8]/70 flex flex-col md:flex-row md:items-baseline gap-2 md:gap-4 text-sm">
-            <span className="font-semibold text-[#ae2818] whitespace-nowrap shrink-0">
-              {t(lang, 'baselineFocusLabel')}:
-            </span>
-            <p className="text-[#4f3733] leading-relaxed">
-              {lang === 'bn'
-                ? `${selectedAge.baselineNutrientsBn} · ${selectedGender.micronutrientFocusBn}`
-                : `${selectedAge.baselineNutrientsEn} · ${selectedGender.micronutrientFocusEn}`}
-            </p>
-          </div>
-        </div>
-
-        <hr className="border-[#e2bfb8]/70" />
-
-        {/* Step 02: Auto-collapsing preference dropdowns + Optional Pantry Input */}
+      <div className="bg-white border border-[#e2bfb8] rounded-2xl p-6 sm:p-8 lg:p-10 space-y-8 shadow-xs">
+        {/* Core 4-Variable Personalisation Studio + Optional Pantry Input */}
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div className="space-y-1.5">
               <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#2d0b10]">
-                {t(lang, 'step2Num')}. {t(lang, 'step2Title')}
+                {lang === 'bn'
+                  ? 'আপনার সকালের খাবারের পছন্দ ও সময় নির্ধারণ করুন'
+                  : 'Personalise Your Morning Preferences & Constraints'}
               </h2>
               <p className="text-sm sm:text-base text-[#4f3733]">
-                {t(lang, 'step2Sub')}
+                {lang === 'bn'
+                  ? 'রান্নার ধরন, খাদ্যাভ্যাস, প্রস্তুতির সময় এবং ব্যক্তিগত উপাদান-সংক্রান্ত পছন্দ বেছে নিন।'
+                  : 'Select your preferred cuisine, dietary style, preparation time, and user-supplied ingredient constraints.'}
               </p>
             </div>
             <button
@@ -322,7 +240,7 @@ export function PreferenceStudio({
               )}
             </div>
 
-            {/* Special Dietary Care */}
+            {/* User-Supplied Dietary Constraint / Preference */}
             <div className="rounded-xl bg-[#fff0f0] border border-[#e2bfb8] p-4">
               <button
                 type="button"
@@ -332,7 +250,9 @@ export function PreferenceStudio({
               >
                 <div className="min-w-0">
                   <span className="block text-xs font-medium text-[#8e706b]">
-                    {t(lang, 'conditionTitle')}
+                    {lang === 'bn'
+                      ? 'খাদ্য ও উপাদান পছন্দ'
+                      : 'Dietary Focus & Constraints'}
                   </span>
                   <span className="block text-sm font-bold text-[#2d0b10] mt-0.5 truncate">
                     {lang === 'bn'

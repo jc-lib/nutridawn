@@ -13,7 +13,7 @@ interface KitchenLoaderProps {
 export function KitchenLoader({ lang, progressPct }: KitchenLoaderProps) {
   return (
     <section className="max-w-xl mx-auto px-4 py-10 text-center">
-      <div className="bg-white border border-[#e2bfb8] rounded-2xl p-8 sm:p-10 flex flex-col items-center gap-5 shadow-sm">
+      <div className="bg-white border border-[#E2D5CD] rounded-2xl p-8 sm:p-10 flex flex-col items-center gap-5 shadow-sm">
         <div className="relative w-36 h-32 flex items-center justify-center">
           <svg
             viewBox="0 0 180 150"
@@ -21,14 +21,14 @@ export function KitchenLoader({ lang, progressPct }: KitchenLoaderProps) {
             role="img"
             aria-label="Simmering morning cooking pot animation"
           >
-            {/* Soft warm ceramic aura behind pot */}
-            <ellipse cx="90" cy="116" rx="64" ry="12" fill="#ffe1e2" />
+            {/* Soft warm apricot ceramic aura behind pot */}
+            <ellipse cx="90" cy="116" rx="64" ry="12" fill="#FDE4CE" />
 
             {/* Rising animated steam curls */}
             <path
               d="M64 56 C58 44, 70 36, 64 24"
               fill="none"
-              stroke="#d54430"
+              stroke="#FF670E"
               strokeWidth="3.5"
               strokeLinecap="round"
               className="nd-steam-1"
@@ -36,7 +36,7 @@ export function KitchenLoader({ lang, progressPct }: KitchenLoaderProps) {
             <path
               d="M90 50 C84 36, 98 28, 90 14"
               fill="none"
-              stroke="#ae2818"
+              stroke="#D22701"
               strokeWidth="4"
               strokeLinecap="round"
               className="nd-steam-2"
@@ -44,7 +44,7 @@ export function KitchenLoader({ lang, progressPct }: KitchenLoaderProps) {
             <path
               d="M116 56 C110 44, 122 36, 116 24"
               fill="none"
-              stroke="#e05a2b"
+              stroke="#D99000"
               strokeWidth="3.5"
               strokeLinecap="round"
               className="nd-steam-3"
@@ -52,10 +52,10 @@ export function KitchenLoader({ lang, progressPct }: KitchenLoaderProps) {
 
             {/* Simmering lid that gently rocks */}
             <g className="nd-pot-lid">
-              <circle cx="90" cy="59" r="6" fill="#ae2818" />
+              <circle cx="90" cy="59" r="6" fill="#D22701" />
               <path
                 d="M46 72 C52 60, 128 60, 134 72 Z"
-                fill="#d54430"
+                fill="#FF670E"
                 stroke="#9e1f12"
                 strokeWidth="2.5"
               />
@@ -68,7 +68,7 @@ export function KitchenLoader({ lang, progressPct }: KitchenLoaderProps) {
                 y1="72"
                 x2="146"
                 y2="42"
-                stroke="#8e5232"
+                stroke="#6B2107"
                 strokeWidth="5"
                 strokeLinecap="round"
               />
@@ -78,7 +78,7 @@ export function KitchenLoader({ lang, progressPct }: KitchenLoaderProps) {
                 rx="6"
                 ry="8"
                 transform="rotate(35 148 39)"
-                fill="#b8734b"
+                fill="#D99000"
               />
             </g>
 
@@ -101,8 +101,8 @@ export function KitchenLoader({ lang, progressPct }: KitchenLoaderProps) {
             {/* Main ceramic/enamel cooking pot body */}
             <path
               d="M44 74 H136 V103 C136 113, 127 120, 115 120 H65 C53 120, 44 113, 44 103 Z"
-              fill="#ae2818"
-              stroke="#7e1a0e"
+              fill="#D22701"
+              stroke="#4E070C"
               strokeWidth="2.5"
             />
             {/* Ceramic highlight stripe */}
@@ -112,21 +112,21 @@ export function KitchenLoader({ lang, progressPct }: KitchenLoaderProps) {
               width="72"
               height="6"
               rx="3"
-              fill="#ffdad4"
-              opacity="0.7"
+              fill="#FDE4CE"
+              opacity="0.8"
             />
 
             {/* Small side breakfast cup/bowl crockery */}
             <path
               d="M16 106 H38 V116 C38 121, 33 124, 27 124 C21 124, 16 121, 16 116 Z"
-              fill="#fff0f0"
-              stroke="#a33948"
+              fill="#FFF3E8"
+              stroke="#D22701"
               strokeWidth="2"
             />
             <path
               d="M38 109 C43 109, 43 116, 38 116"
               fill="none"
-              stroke="#a33948"
+              stroke="#D22701"
               strokeWidth="2"
             />
 
@@ -134,15 +134,15 @@ export function KitchenLoader({ lang, progressPct }: KitchenLoaderProps) {
             <g className="nd-flame-flicker">
               <path
                 d="M68 134 C68 127, 73 124, 73 124 C73 124, 78 127, 78 134 Z"
-                fill="#f59e0b"
+                fill="#D99000"
               />
               <path
                 d="M84 136 C84 126, 90 122, 90 122 C90 122, 96 126, 96 136 Z"
-                fill="#ef4444"
+                fill="#FF670E"
               />
               <path
                 d="M102 134 C102 127, 107 124, 107 124 C107 124, 112 127, 112 134 Z"
-                fill="#f59e0b"
+                fill="#D99000"
               />
             </g>
           </svg>
@@ -150,22 +150,22 @@ export function KitchenLoader({ lang, progressPct }: KitchenLoaderProps) {
 
         {/* Clean Progress Bar + Tabular Readout */}
         <div className="w-full max-w-xs space-y-2">
-          <div className="h-2 rounded-full bg-[#ffe1e2] overflow-hidden">
+          <div className="h-2 rounded-full bg-[#FDE4CE] overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#ae2818] to-[#e05a2b] transition-all duration-300 ease-out"
+              className="h-full rounded-full bg-gradient-to-r from-[#D22701] to-[#FF670E] transition-all duration-300 ease-out"
               style={{ width: `${Math.max(8, progressPct)}%` }}
             />
           </div>
-          <p className="font-mono tabular-nums text-xs font-bold text-[#ae2818]">
+          <p className="font-mono tabular-nums text-xs font-bold text-[#D22701]">
             {progressPct}%
           </p>
         </div>
 
         <div className="space-y-1.5">
-          <h3 className="font-editorial text-xl sm:text-2xl font-semibold text-[#2d0b10]">
+          <h3 className="font-editorial text-xl sm:text-2xl font-semibold text-[#4E070C]">
             {t(lang, 'generatingTitle')}
           </h3>
-          <p className="text-sm text-[#4f3733] max-w-md mx-auto">
+          <p className="text-sm text-[#4A2511] max-w-md mx-auto">
             {t(lang, 'generatingSub')}
           </p>
         </div>

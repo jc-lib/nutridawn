@@ -223,7 +223,7 @@ const DIET_FORBIDDEN_PATTERNS: Record<string, RegExp[]> = {
   non_vegetarian: [],
 };
 
-// Strict 5-minute express slow-prep blockers: blocks anything requiring boiling water/eggs, kneading/rolling roti, cooking legumes/ghugni, or cooking raw meat/fish/prawns
+// Strict 5-minute express slow-prep blockers
 const EXPRESS_5MIN_SLOW_PATTERNS: RegExp[] = [
   /\b(roti|ruti|paratha|porota|luchi|puri|kachori|kochuri|রুটি|পরোটা|লুচি)\b/i,
   /\b(boiled\s+egg|soft[- ]boiled|hard[- ]boiled|poached\s+egg|সেদ্ধ\s*ডিম)\b/i,
@@ -236,6 +236,77 @@ const EXPRESS_5MIN_SLOW_PATTERNS: RegExp[] = [
 const NON_INDIAN_CONTINENTAL_SALAD_PATTERNS: RegExp[] = [
   /\b(greek\s+salad|caesar\s+salad|quinoa\s+salad|mediterranean\s+salad|garden\s+salad|kale\s+salad|pasta\s+salad|avocado\s+toast|chia\s+pudding|acai\s+bowl|smoothie\s+bowl|frittata|granola)\b/i,
 ];
+
+// Universal pantry basics that do not require explicit keyword matching in steps
+const TRIVIAL_PANTRY_WORDS = new Set([
+  'water',
+  'warm',
+  'cold',
+  'salt',
+  'pinch',
+  'taste',
+  'oil',
+  'ghee',
+  'fresh',
+  'chopped',
+  'sliced',
+  'grated',
+  'roasted',
+  'optional',
+  'garnish',
+  'serving',
+  'জল',
+  'নুন',
+  'লবণ',
+  'তেল',
+  'স্বাদমতো',
+]);
+
+function extractTotalStepMinutes(steps: string[]): number {
+  let total = 0;
+  for (const step of steps) {
+    const matches = step.matchAll(/(\d+)\s*(?:-\s*(\d+)\s*)?(?:min|mins|minute|minutes|মিনিট)/gi);
+    for (const m of matches) {
+      const high = m[2] ? Number(m[2]) : Number(m[1]);
+      if (!Number.isNaN(high) && high > 0 && high <= 60) {
+        total += high;
+      }
+    }
+  }
+  return total;
+}
+
+function findUnreferencedIngredients(recipe: RecipeOption): string[] {
+  const stepsLower = recipe.steps.join(' ').toLowerCase();
+  const missingFromSteps: string[] = [];
+
+  for (const ing of recipe.ingredients) {
+    // Check both displayName (works for EN and BN) and englishSearchQuery (for EN)
+    const candidatePhrases = [ing.displayName, ing.englishSearchQuery]
+      .map((s) => (s || '').toLowerCase().replace(/[^a-z0-9\u0980-\u09ff\s-]/g, ' '))
+      .filter(Boolean);
+
+    const tokens = candidatePhrases
+      .join(' ')
+      .split(/[\s-]+/)
+      .map((w) => w.trim())
+      .filter((w) => w.length >= 3 && !TRIVIAL_PANTRY_WORDS.has(w));
+
+    if (tokens.length === 0) continue;
+
+    // Match if any meaningful token (or singular stem) appears in the instructions
+    const matched = tokens.some((tok) => {
+      const stem = tok.endsWith('s') && tok.length > 4 ? tok.slice(0, -1) : tok;
+      return stepsLower.includes(tok) || stepsLower.includes(stem);
+    });
+
+    if (!matched) {
+      missingFromSteps.push(ing.displayName);
+    }
+  }
+
+  return missingFromSteps;
+}
 
 export function getGuardrailStats(): GuardrailStats {
   try {
@@ -290,7 +361,28 @@ export function validateMealPlan(
       );
     }
 
-    // 2. Realistic <= 5-minute express preparation guardrail (no boiled eggs, ruti/roti, ghugni, fish/prawns, chilla, upma)
+    // 2. Practical step-count & cumulative step-duration check (Point 11)
+    if (recipe.steps.length < 3 || recipe.ingredients.length < 3) {
+      violations.push(
+        `"${recipe.title}" has incomplete ingredients or fewer than 3 clear preparation steps`
+      );
+    }
+    const cumulativeStepMins = extractTotalStepMinutes(recipe.steps);
+    if (maxPrep > 0 && cumulativeStepMins > maxPrep + 2) {
+      violations.push(
+        `"${recipe.title}" step timers total ${cumulativeStepMins} mins, exceeding the ${maxPrep}-minute prep limit`
+      );
+    }
+
+    // 3. Ingredient-to-step cross-verification (Point 12)
+    const orphanedIngredients = findUnreferencedIngredients(recipe);
+    if (orphanedIngredients.length > 0) {
+      violations.push(
+        `"${recipe.title}" lists ingredients not used in the instructions: ${orphanedIngredients.join(', ')}`
+      );
+    }
+
+    // 4. Realistic <= 5-minute express preparation guardrail
     if (maxPrep === 5) {
       for (const slowRegex of EXPRESS_5MIN_SLOW_PATTERNS) {
         if (slowRegex.test(dishFullText)) {
@@ -302,7 +394,7 @@ export function validateMealPlan(
       }
     }
 
-    // 3. Regional cuisine purity guardrail (no Continental salads in Bengali or Pan-Indian)
+    // 5. Regional cuisine purity guardrail (no Continental salads in Bengali or Pan-Indian)
     if (profile.cuisine === 'indian' || profile.cuisine === 'bengali') {
       for (const westRegex of NON_INDIAN_CONTINENTAL_SALAD_PATTERNS) {
         if (westRegex.test(dishFullText)) {
@@ -314,7 +406,7 @@ export function validateMealPlan(
       }
     }
 
-    // 4. Ingredient & cooking-method constraint guardrail
+    // 6. Ingredient & cooking-method constraint guardrail
     for (const ing of recipe.ingredients) {
       const checkText = `${ing.displayName} ${ing.englishSearchQuery}`;
       for (const regex of [...cond.forbiddenPatterns, ...dietPatterns]) {
@@ -334,7 +426,7 @@ export function validateMealPlan(
       }
     }
 
-    // 5. Positive whole-grain / seed / pulse presence guardrail
+    // 7. Positive whole-grain / seed / pulse presence guardrail
     if (
       cond.requireWholeGrainOrSeed &&
       !WHOLE_GRAIN_OR_SEED_PATTERN.test(`${recipe.title} ${ingredientCorpus}`)
@@ -344,14 +436,14 @@ export function validateMealPlan(
       );
     }
 
-    // 6. Minimum protein satiety floor guardrail
+    // 8. Minimum protein satiety floor guardrail
     if (cond.minProteinGrams && recipe.proteinGrams < cond.minProteinGrams) {
       violations.push(
         `"${recipe.title}" has ${recipe.proteinGrams}g protein (requires >= ${cond.minProteinGrams}g for ${cond.label})`
       );
     }
 
-    // 7. Macro math verification & auto-correction (>15% variance check)
+    // 9. Macro math verification & auto-correction (>15% variance check)
     const calculatedKcal =
       recipe.proteinGrams * 4 + recipe.carbsGrams * 4 + recipe.fatGrams * 9;
     let finalCalories = recipe.calories;
@@ -366,7 +458,7 @@ export function validateMealPlan(
       macroFixes += 1;
     }
 
-    // 8. Calorie ceiling guardrail (checked after macro math verification)
+    // 10. Calorie ceiling guardrail (checked after macro math verification)
     if (cond.maxCalories && finalCalories > cond.maxCalories) {
       violations.push(
         `"${recipe.title}" is ${finalCalories} kcal (exceeds ${cond.maxCalories} kcal cap for ${cond.label})`
@@ -414,8 +506,11 @@ function buildPrompts(
       'WEEKEND / NO TIME BOUND (20-40 mins allowed): Include beloved traditional rolled, stuffed, or slow-cooked breakfast classics matching the cuisine while honoring all user-supplied dietary constraints.';
   }
 
+  const consistencyRule =
+    'RECIPE & INGREDIENT CONSISTENCY RULE: Every single ingredient in the ingredients array MUST be explicitly mentioned and used in the numbered steps with matching realistic home quantities, and every ingredient used in the steps (except water/salt) MUST appear in the ingredients array. Include 3 to 5 clear, actionable steps whose total cooking time fits within prepMinutes.';
+
   const servingRule =
-    'PROPER SERVING & ACCOMPANIMENT RULE: Every dish must be presented and served as a complete, proper breakfast plate with a quick, realistic accompaniment/garnish (e.g., roasted cumin curd/doi, sliced cucumber & tomato, lemon wedge, roasted peanuts, or warm ginger-tulsi tea pairing) clearly stated in the subtitle and final serving step.';
+    'PROPER SERVING & ACCOMPANIMENT RULE: Every dish must be presented and served as a complete, proper breakfast plate with a quick, realistic accompaniment/garnish (e.g., roasted cumin curd/doi, sliced cucumber & tomato, lemon wedge, roasted peanuts, or warm ginger-tulsi tea pairing) clearly stated in the subtitle, ingredients list, and final serving step.';
 
   const exclusionsRule =
     cond.exclusions.length > 0
@@ -450,6 +545,7 @@ User Preferences & Constraints:
 
 Rules:
 - ${timingRule}
+- ${consistencyRule}
 - ${servingRule}
 - ${exclusionsRule}
 ${macroBoundRule ? `- ${macroBoundRule}` : ''}

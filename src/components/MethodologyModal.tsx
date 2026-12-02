@@ -18,93 +18,93 @@ interface StandardRow {
   excludedBn: string;
 }
 
-const WELLNESS_TABLE: StandardRow[] = [
+const CONSTRAINT_TABLE: StandardRow[] = [
   {
-    modeEn: 'Everyday Wellness',
-    modeBn: 'সাধারণ দৈনন্দিন সুস্বাস্থ্য',
-    refEn: 'WHO & ICMR–NIN 2024 Balanced Plate',
-    refBn: 'WHO ও ICMR–NIN ২০২৪ সুষম খাদ্য নীতি',
-    limitsEn: '280–420 kcal · 12–20g protein · whole grains + produce',
-    limitsBn: '২৮০–৪২০ কিলোক্যালরি · ১২–২০g প্রোটিন · গোটা শস্য ও সবজি',
-    excludedEn: 'None (emphasizes minimal ultra-processed foods)',
-    excludedBn: 'বিশেষ নিষেধাজ্ঞা নেই (প্রক্রিয়াজাত খাবার কম)',
+    modeEn: 'Everyday Balanced Breakfast',
+    modeBn: 'সাধারণ দৈনন্দিন সকালের খাবার',
+    refEn: 'WHO & ICMR–NIN Balanced Morning Plate Principle',
+    refBn: 'WHO ও ICMR–NIN সুষম খাদ্য নীতি',
+    limitsEn: 'Balanced macros · whole grains + produce · realistic prep time',
+    limitsBn: 'সুষম পুষ্টি · গোটা শস্য ও সবজি · বাস্তবসম্মত প্রস্তুতির সময়',
+    excludedEn: 'None (emphasizes wholesome household staples)',
+    excludedBn: 'বিশেষ নিষেধাজ্ঞা নেই (ঘরোয়া সুষম উপকরণ)',
   },
   {
-    modeEn: 'Blood Sugar Care (Low-GI)',
-    modeBn: 'রক্তে শর্করা নিয়ন্ত্রণ (লো-জিআই)',
-    refEn: 'ADA & Glycemic Index Foundation (GI < 55)',
-    refBn: 'ADA ও গ্লাইসেমিক ইনডেক্স মানদণ্ড (GI < ৫৫)',
-    limitsEn: 'Target GI < 55 · 0g added sugar · ≥ 10g protein + soluble fiber',
-    limitsBn: 'লক্ষ্য GI < ৫৫ · ০g বাড়তি চিনি · ≥ ১০g প্রোটিন ও ফাইবার',
-    excludedEn: 'Refined sugar, jaggery (gur), honey, white bread, maida, syrups',
-    excludedBn: 'চিনি, গুড়, মধু, সাদা পাউরুটি, ময়দা ও মিষ্টি সিরাপ',
+    modeEn: 'No Added Sugar & Low-GI Ingredients',
+    modeBn: 'চিনি বর্জিত ও লো-জিআই উপাদান',
+    refEn: 'Low Glycemic Index (GI < 55) Culinary Framework',
+    refBn: 'লো গ্লাইসেমিক ইনডেক্স (GI < ৫৫) খাদ্য নির্দেশিকা',
+    limitsEn: '≤ 460 kcal · ≥ 10g protein · 0g added sugar + soluble fiber',
+    limitsBn: '≤ ৪৬০ কিলোক্যালরি · ≥ ১০g প্রোটিন · ০g বাড়তি চিনি ও ফাইবার',
+    excludedEn: 'Refined sugar, jaggery (gur), honey, white bread, maida, cornflakes, syrups',
+    excludedBn: 'চিনি, গুড়, মধু, সাদা পাউরুটি, ময়দা, কর্নফ্লেক্স ও মিষ্টি সিরাপ',
   },
   {
-    modeEn: 'Heart & Blood Pressure (Low-Salt)',
-    modeBn: 'হৃদযন্ত্র ও রক্তচাপ যত্ন (কম লবণ)',
-    refEn: 'AHA & DASH Low-Sodium Guidelines',
-    refBn: 'AHA ও DASH কম-সোডিয়াম নির্দেশিকা',
-    limitsEn: '< 350–400 mg sodium/meal (≤ 1/4 tsp salt) · high potassium herbs',
-    limitsBn: 'প্রতি বেলায় < ৩৫০–৪০০mg সোডিয়াম (≤ ১/৪ চা চামচ নুন)',
-    excludedEn: 'Pickles, papad, processed cheese, salted butter, soy sauce, baking soda',
-    excludedBn: 'আচার, পাঁপড়, প্রসেসড চিজ, নোনতা মাখন, সয়া সস, বেকিং সোডা',
+    modeEn: 'Low-Salt & Mild-Sodium Prep',
+    modeBn: 'কম লবণ ও হালকা মশলাযুক্ত',
+    refEn: 'DASH-Inspired Mild-Sodium Culinary Principle',
+    refBn: 'DASH-অনুপ্রাণিত কম-সোডিয়াম রন্ধন নীতি',
+    limitsEn: '≤ 1/4 tsp salt · seasoned with roasted cumin, herbs & lemon',
+    limitsBn: '≤ ১/৪ চা চামচ নুন · ভাজা জিরে, ভেষজ ও লেবুর স্বাদ',
+    excludedEn: 'Pickles, papad, processed cheese, salted butter, soy sauce, chanachur, sev',
+    excludedBn: 'আচার, পাঁপড়, প্রসেসড চিজ, নোনতা মাখন, সয়া সস, চানাচুর, ভুজিয়া',
   },
   {
-    modeEn: 'Light & Easy Digestion',
-    modeBn: 'সহজপাচ্য ও অ্যাসিডিটি-মুক্ত',
-    refEn: 'Alkaline-Leaning GERD / Gentle Gut Guide',
-    refBn: 'সহজপাচ্য ও অ্যাসিডিটি-মুক্ত খাদ্য নির্দেশিকা',
-    limitsEn: 'Soft-cooked, non-greasy, mild spices, low acid load',
-    limitsBn: 'নরম রান্না, কম তেল, হালকা মশলা ও কম অ্যাসিডযুক্ত উপকরণ',
-    excludedEn: 'Deep-fried foods, red chili powder, vinegar, heavy cream, raw onion',
-    excludedBn: 'ডুবো তেলে ভাজা, শুকনো লঙ্কা গুঁড়ো, ভিনিগার, ভারী ক্রিম, কাঁচা পেঁয়াজ',
+    modeEn: 'Light, Non-Greasy & Easy-to-Digest',
+    modeBn: 'হালকা, কম তেল ও সহজপাচ্য',
+    refEn: 'Gentle Non-Irritant Morning Preparation Framework',
+    refBn: 'সহজপাচ্য ও কম-মশলাযুক্ত সকালের নির্দেশিকা',
+    limitsEn: 'Steamed, cold-soaked, or lightly sautéed · mild spices · low oil',
+    limitsBn: 'ভাপানো, ভেজানো বা হালকা সাঁতলানো · হালকা মশলা · কম তেল',
+    excludedEn: 'Deep-fried items, luchi, puri, pakora, red chili powder, dried chili, vinegar, heavy cream',
+    excludedBn: 'ডুবো তেলে ভাজা, লুচি, পুরি, পকোড়া, লঙ্কা গুঁড়ো, শুকনো লঙ্কা, ভিনিগার, ক্রিম',
   },
   {
-    modeEn: 'Hormonal & Thyroid Balance',
-    modeBn: 'হরমোন ও থাইরয়েড ভারসাম্য',
-    refEn: 'Anti-Inflammatory Micronutrient Framework',
-    refBn: 'অ্যান্টি-ইনফ্ল্যামেটরি মাইক্রোনিউট্রিয়েন্ট নীতি',
-    limitsEn: 'Focus on selenium, zinc, omega-3 seeds & intact fiber',
-    limitsBn: 'সেলেনিয়াম, জিঙ্ক, ওমেগা-৩ বীজ ও গোটা শস্যের ফাইবার',
-    excludedEn: 'Maida, sugary spreads, deep-fried snacks, large raw crucifers',
-    excludedBn: 'ময়দা, মিষ্টি স্প্রেড, ডুবো তেলে ভাজা ও অতিরিক্ত কাঁচা কপি',
+    modeEn: 'Whole-Grain, Seed & High-Fiber Focus',
+    modeBn: 'গোটা শস্য, বীজ ও উচ্চ ফাইবারযুক্ত',
+    refEn: 'Whole-Grain, Omega-3 Seed & Dietary Fiber Framework',
+    refBn: 'গোটা শস্য, ওমেগা-৩ বীজ ও ফাইবার নীতি',
+    limitsEn: 'Mandatory whole grain, sprouted pulse, or seed (oats, daliya, chire, ragi, flax, chia)',
+    limitsBn: 'আবশ্যিক গোটা শস্য, অঙ্কুরিত ডাল বা বীজ (ওটস, ডালিয়া, চিঁড়ে, রাগি, তিসি, চিয়া)',
+    excludedEn: 'Maida, white bread, sugary spreads, cornflakes, refined sugar, deep-fried snacks',
+    excludedBn: 'ময়দা, সাদা পাউরুটি, মিষ্টি স্প্রেড, কর্নফ্লেক্স, সাদা চিনি ও ডুবো ভাজা',
   },
   {
-    modeEn: 'Weight & Steady Energy',
-    modeBn: 'ওজন ও দীর্ঘস্থায়ী শক্তি নিয়ন্ত্রণ',
-    refEn: 'High-Satiety Moderate Energy Density Guide',
-    refBn: 'উচ্চ-তৃপ্তি ও পরিমিত ক্যালরি নীতি',
-    limitsEn: '260–380 kcal · high protein-to-calorie ratio · ≤ 1 tsp added oil',
-    limitsBn: '২৬০–৩৮০ কিলোক্যালরি · উচ্চ প্রোটিন · ≤ ১ চা চামচ তেল',
-    excludedEn: 'Heavy cream, deep frying, refined sugar, mayonnaise',
-    excludedBn: 'ভারী ক্রিম, ডুবো ভাজা, সাদা চিনি ও মেয়োনিজ',
+    modeEn: 'Light Calorie & High-Satiety Portion',
+    modeBn: 'পরিমিত ক্যালোরি ও দীর্ঘস্থায়ী তৃপ্তি',
+    refEn: 'Moderate-Calorie High-Satiety Portion Band',
+    refBn: 'পরিমিত ক্যালোরি ও উচ্চ-তৃপ্তি নীতি',
+    limitsEn: '≤ 410 kcal · ≥ 10g protein · high fiber · ≤ 1 tsp added oil/ghee',
+    limitsBn: '≤ ৪১০ কিলোক্যালরি · ≥ ১০g প্রোটিন · উচ্চ ফাইবার · ≤ ১ চা চামচ তেল/ঘি',
+    excludedEn: 'Heavy cream, malai, mayonnaise, refined sugar, deep frying, luchi, puri',
+    excludedBn: 'ভারী ক্রিম, মালাই, মেয়োনিজ, সাদা চিনি, ডুবো ভাজা, লুচি, পুরি',
   },
 ];
 
 const FAQ_ITEMS = [
   {
-    qEn: 'How does NutriDawn generate recipes and check ingredient safety?',
-    qBn: 'NutriDawn কীভাবে রেসিপি তৈরি করে এবং উপকরণের নিরাপত্তা যাচাই করে?',
-    aEn: 'Live requests run through our server-side culinary pipeline (primary Groq via Cloudflare proxy, automatic Gemini backup, and curated offline pantry classics when offline). Every live recipe is screened by a server-side Ingredient Safety Validator against the active Wellness Mode’s exclusion list; if a banned ingredient appears (such as sugar or maida in Low-GI mode), the server automatically requests a corrected replacement.',
-    aBn: 'লাইভ অনুরোধগুলো আমাদের সার্ভার-ভিত্তিক সিস্টেমে (প্রাথমিকভাবে ক্লাউডফ্লেয়ার প্রক্সি দিয়ে গ্রোক, ব্যাকআপে জেমিনি এবং অফলাইনে বাছাই করা ঘরোয়া প্যান্ট্রি পদ) তৈরি হয়। প্রতিটি লাইভ রেসিপি আমাদের সার্ভার ভ্যালিডেটরে নিষিদ্ধ উপকরণের তালিকা দিয়ে যাচাই করা হয় (যেমন লো-জিআই মোডে চিনি বা ময়দা থাকলে তা বাতিল করে নিরাপদ বিকল্প চাওয়া হয়)।',
+    qEn: 'How does NutriDawn personalise recipes and enforce runtime guardrails?',
+    qBn: 'NutriDawn কীভাবে রেসিপি সাজায় এবং রানটাইম গার্ডরেল যাচাই করে?',
+    aEn: 'NutriDawn combines LLM generation (via free built-in Cloudflare proxy or optional BYOK Groq/Gemini keys) with a deterministic client-side validator (validateMealPlan) before any meal card renders. It checks: (1) strict user-supplied ingredient exclusions and dietary rules, (2) calorie ceilings and ≥ 10g protein floors, (3) 4-4-9 macro math consistency (auto-correcting >15% drift), (4) realistic ≤ 5-minute express prep limits, and (5) regional cuisine purity. If a draft fails, NutriDawn automatically retries once with violation feedback or falls back to verified offline classics.',
+    aBn: 'NutriDawn এআই জেনারেশনের (ফ্রি ক্লাউডফ্লেয়ার প্রক্সি বা ঐচ্ছিক Groq/Gemini কী) সাথে ব্রাউজারে একটি নির্ধারিত রানটাইম ভ্যালিডেটর (validateMealPlan) চালায়। কার্ড দেখানোর আগে এটি যাচাই করে: (১) বর্জিত উপকরণ ও খাদ্যাভ্যাস, (২) ক্যালোরি সীমা ও ন্যূনতম ১০g প্রোটিন, (৩) ৪-৪-৯ ম্যাক্রো গণিতের নির্ভুলতা, (৪) ৫ মিনিটের ঝটপট সময়ের বাস্তবতা এবং (৫) আঞ্চলিক খাবারের বিশুদ্ধতা। কোনো ত্রুটি ধরা পড়লে স্বয়ংক্রিয়ভাবে একবার পুনরায় চেষ্টা করে অথবা যাচাইকৃত অফলাইন পদ দেখায়।',
   },
   {
     qEn: 'How accurate are the calories, protein, carbs, and fat numbers?',
     qBn: 'ক্যালরি, প্রোটিন, শর্করা ও ফ্যাটের হিসাব কতটা নির্ভুল?',
-    aEn: 'Macro figures are culinary estimates aligned with standard food composition references (ICMR–NIN Indian Food Composition Tables and USDA FoodData Central). Because home spoon sizes, grain brands, milk fat %, and cooking oil pours vary, real-world values typically have a ±10% to ±15% variance. Treat them as reliable everyday planning guides—not laboratory assays.',
-    aBn: 'পুষ্টির হিসাবগুলো ICMR–NIN এবং USDA খাদ্য-পুষ্টি সারণীর ভিত্তিতে আনুমানিক পরিমাপ। ঘরের চামচের মাপ, ব্র্যান্ড বা তেলের পরিমাণের তারতম্যে প্রকৃত মান ±১০% থেকে ±১৫% কমবেশি হতে পারে। এগুলো দৈনন্দিন পরিকল্পনার নির্ভরযোগ্য নির্দেশিকা, তবে ল্যাবরেটরি পরিমাপ নয়।',
+    aEn: 'Macro figures are culinary planning estimates aligned with standard food composition references (ICMR–NIN Indian Food Composition Tables and USDA FoodData Central) and checked against the 4-4-9 Atwater factor. Because home spoon sizes, grain brands, and cooking oil pours vary, real-world values typically have a ±10% to ±15% variance. Treat them as practical everyday planning guides—not laboratory assays.',
+    aBn: 'পুষ্টির হিসাবগুলো ICMR–NIN এবং USDA খাদ্য-পুষ্টি সারণীর ভিত্তিতে আনুমানিক পরিকল্পনা নির্দেশিকা এবং ৪-৪-৯ সূত্র অনুযায়ী যাচাইকৃত। ঘরের চামচের মাপ, ব্র্যান্ড বা তেলের পরিমাণের তারতম্যে প্রকৃত মান ±১০% থেকে ±১৫% কমবেশি হতে পারে। এগুলো দৈনন্দিন পরিকল্পনার সহায়ক, ল্যাবরেটরি পরিমাপ নয়।',
   },
   {
-    qEn: 'What can NutriDawn NOT serve? (Contraindications & Limits)',
-    qBn: 'কোন কোন ক্ষেত্রে NutriDawn ব্যবহার করা উচিত নয়?',
-    aEn: 'NutriDawn is a general wellness tool and cannot prescribe medical nutrition therapy. Do NOT rely solely on this app for: (1) Stage 3–5 Chronic Kidney Disease (strict potassium/phosphorus/fluid caps), (2) Severe anaphylactic food allergies (always verify packaged labels for nuts, gluten, dairy, soy, or eggs), (3) Type 1 diabetes insulin-to-carb dosing, (4) Clinical pregnancy/gestational diabetes prescriptions, or (5) Oncology, liver failure, or post-surgical recovery diets.',
-    aBn: 'NutriDawn সাধারণ সুস্বাস্থ্যের সহায়ক—এটি চিকিৎসা-প্রেসক্রিপশন নয়। নিম্নলিখিত ক্ষেত্রে শুধুমাত্র এই অ্যাপের ওপর নির্ভর করবেন না: (১) কিডনির জটিল রোগ (পটাশিয়াম/ফসফরাস সীমাবদ্ধতা), (২) তীব্র ফুড অ্যালার্জি, (৩) টাইপ-১ ডায়াবেটিসের ইনসুলিন ডোজ নির্ধারণ, (৪) গর্ভাবস্থার বিশেষ ক্লিনিক্যাল ডায়েট, অথবা (৫) ক্যান্সার, লিভার বা অপারেশন-পরবর্তী বিশেষ পথ্য।',
+    qEn: 'What is NutriDawn NOT designed for? (Scope & Boundaries)',
+    qBn: 'কোন কোন ক্ষেত্রে NutriDawn ব্যবহার করা উচিত নয়?',
+    aEn: 'NutriDawn is a personalised breakfast planning tool—not an AI dietitian or medical nutrition therapy system. User-supplied dietary constraints filter ingredients for everyday convenience, but you should NOT rely solely on this app for: (1) Stage 3–5 Chronic Kidney Disease (strict potassium/phosphorus/fluid caps), (2) Severe anaphylactic food allergies (always verify packaged labels for nuts, gluten, dairy, soy, or eggs), (3) Type 1 diabetes insulin-to-carb dosing, (4) Clinical pregnancy/gestational prescriptions, or (5) Oncology, liver failure, or post-surgical recovery diets.',
+    aBn: 'NutriDawn একটি পার্সোনালাইজড ব্রেকফাস্ট প্ল্যানার—এটি কোনো এআই ডায়েটিশিয়ান বা চিকিৎসা-প্রেসক্রিপশন সিস্টেম নয়। নিম্নলিখিত ক্ষেত্রে শুধুমাত্র এই অ্যাপের ওপর নির্ভর করবেন না: (১) কিডনির জটিল রোগ (পটাশিয়াম/ফসফরাস সীমাবদ্ধতা), (২) তীব্র ফুড অ্যালার্জি (প্যাকেটের লেবেল অবশ্যই যাচাই করুন), (৩) টাইপ-১ ডায়াবেটিসের ইনসুলিন ডোজ নির্ধারণ, (৪) গর্ভাবস্থার বিশেষ ক্লিনিক্যাল ডায়েট, অথবা (৫) ক্যান্সার, লিভার বা অপারেশন-পরবর্তী বিশেষ পথ্য।',
   },
   {
-    qEn: 'Are the offline Pantry Classics safe for everyone in a family?',
-    qBn: 'অফলাইন ঘরোয়া প্যান্ট্রি পদগুলো কি পরিবারের সবার জন্য নিরাপদ?',
-    aEn: 'Yes for baseline everyday wellness: our offline Pantry Classics are hand-curated using whole grains, legumes, herbs, and zero refined sugar or excess salt so they suit kids, adults, seniors, and baseline Type 2 diabetes or high blood pressure households. Still, adjust textures (e.g., light steaming of sprouts for seniors) and check personal allergies.',
-    aBn: 'সাধারণ পারিবারিক সুস্বাস্থ্যের জন্য হ্যাঁ—অফলাইন ঘরোয়া পদগুলো গোটা শস্য, ডাল, শাকসবজি দিয়ে চিনিছাড়া ও কম লবণে সাজানো হয়েছে, যাতে শিশু, প্রবীণ এবং সাধারণ ডায়াবেটিস বা উচ্চ রক্তচাপের সদস্যরাও খেতে পারেন। তবে ব্যক্তিগত অ্যালার্জি ও চিবিয়ে খাওয়ার সুবিধার কথা অবশ্যই খেয়াল রাখবেন।',
+    qEn: 'Are the offline Pantry Classics suitable for everyday household use?',
+    qBn: 'অফলাইন ঘরোয়া প্যান্ট্রি পদগুলো কি দৈনন্দিন ব্যবহারের উপযোগী?',
+    aEn: 'Yes: our offline Pantry Classics are hand-curated using whole grains, pulses, herbs, and zero refined sugar or excess salt so they work reliably across regional Indian and Bengali kitchens. Still, adjust textures to personal preference and verify individual food allergies or intolerances.',
+    aBn: 'হ্যাঁ—অফলাইন ঘরোয়া পদগুলো গোটা শস্য, ডাল ও শাকসবজি দিয়ে চিনিছাড়া ও পরিমিত লবণে সাজানো হয়েছে, যা বাঙালি ও ভারতীয় রান্নাঘরে সহজেই তৈরি করা যায়। তবে ব্যক্তিগত অ্যালার্জি বা অসহিষ্ণুতার বিষয়টি অবশ্যই খেয়াল রাখবেন।',
   },
 ];
 
@@ -128,13 +128,13 @@ export function MethodologyModal({ lang, onClose }: MethodologyModalProps) {
           <div>
             <h2 className="font-editorial text-2xl font-bold text-[#ae2818]">
               {lang === 'bn'
-                ? 'পুষ্টি মানদণ্ড, পদ্ধতি ও স্বচ্ছতা ডিসক্লেমার'
-                : 'Nutrition Standards, Methodology & Clinical Disclaimer'}
+                ? 'পরিকল্পনা পদ্ধতি, গার্ডরেল ও ডিসক্লেমার'
+                : 'Planning Methodology, Guardrails & Disclaimer'}
             </h2>
             <p className="text-xs sm:text-sm text-[#4f3733] mt-0.5">
               {lang === 'bn'
-                ? 'কীভাবে রেসিপি ও পুষ্টির হিসাব তৈরি হয়, কী যাচাই করা হয় এবং আমাদের সীমাবদ্ধতা কী।'
-                : 'Full transparency on how recipes and macros are estimated, enforced guardrails, and what this tool cannot replace.'}
+                ? 'কীভাবে সকালের পদ সাজানো হয়, কী যাচাই করা হয় এবং আমাদের সীমাবদ্ধতা কী।'
+                : 'Full transparency on how breakfast ideas are personalised, enforced runtime guardrails, and scope boundaries.'}
             </p>
           </div>
           <button
@@ -155,44 +155,44 @@ export function MethodologyModal({ lang, onClose }: MethodologyModalProps) {
             <div className="space-y-1 text-sm text-[#2d0b10]">
               <p className="font-bold">
                 {lang === 'bn'
-                  ? 'গুরুত্বপূর্ণ চিকিৎসা-সংক্রান্ত সতর্কতা'
-                  : 'Important Scope & Medical Boundary'}
+                  ? 'গুরুত্বপূর্ণ ব্যবহার-সীমা ও ডিসক্লেমার'
+                  : 'Important Scope & Non-Medical Boundary'}
               </p>
               <p className="text-[#4f3733] leading-relaxed">
                 {lang === 'bn'
-                  ? 'NutriDawn দৈনন্দিন স্বাস্থ্যকর সকালের জলখাবার পরিকল্পনায় সাহায্য করে। এখানে প্রদত্ত প্রোটিন, শর্করা, ফ্যাট ও ক্যালরির মান আনুমানিক (±১০–১৫% তারতম্য হতে পারে) এবং এটি কোনো চিকিৎসক বা রেজিস্টার্ড ডায়েটিশিয়ানের বিকল্প নয়।'
-                  : 'NutriDawn supports everyday healthy breakfast planning. All calorie, protein, carb, and fat figures are culinary estimates (±10–15% real-world variance) rather than laboratory measurements, and never replace individualized care from your physician or registered dietitian.'}
+                  ? 'NutriDawn একটি পার্সোনালাইজড ব্রেকফাস্ট প্ল্যানার, যা আপনার পছন্দ ও উপাদান-সংক্রান্ত বিধিনিষেধ অনুযায়ী সকালের খাবারের পরিকল্পনায় সাহায্য করে। এখানে প্রদত্ত পুষ্টির মান আনুমানিক (±১০–১৫% তারতম্য হতে পারে) এবং এটি কোনো চিকিৎসক বা ডায়েটিশিয়ানের বিকল্প নয়।'
+                  : 'NutriDawn is an intelligent personalised breakfast planner that filters recipes based on user-supplied preferences and ingredient constraints. All calorie, protein, carb, and fat figures are culinary estimates (±10–15% real-world variance) rather than laboratory measurements, and never replace individualized care from a physician or registered dietitian.'}
               </p>
             </div>
           </div>
 
-          {/* Wellness Modes Reference Table */}
+          {/* Dietary Constraints Reference Table */}
           <div className="space-y-3">
             <h3 className="font-editorial text-xl font-semibold text-[#2d0b10]">
               {lang === 'bn'
-                ? 'স্বাস্থ্য মোড অনুযায়ী পুষ্টি মানদণ্ড ও নিষিদ্ধ উপকরণ তালিকা'
-                : 'Wellness Mode Standards & Enforced Exclusion Guardrails'}
+                ? 'খাদ্য ও উপাদান পছন্দ অনুযায়ী গার্ডরেল তালিকা'
+                : 'User-Supplied Dietary Constraints & Enforced Runtime Guardrails'}
             </h3>
             <div className="overflow-x-auto rounded-xl border border-[#e2bfb8] bg-white">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr className="bg-[#fff0f0] border-b border-[#e2bfb8] text-[#ae2818]">
                     <th className="py-3 px-4 font-bold">
-                      {lang === 'bn' ? 'স্বাস্থ্য মোড' : 'Wellness Mode'}
+                      {lang === 'bn' ? 'উপাদান পছন্দ' : 'Dietary Constraint'}
                     </th>
                     <th className="py-3 px-4 font-bold">
-                      {lang === 'bn' ? 'রেফারেন্স মানদণ্ড' : 'Reference Framework'}
+                      {lang === 'bn' ? 'রেফারেন্স নীতি' : 'Reference Principle'}
                     </th>
                     <th className="py-3 px-4 font-bold">
-                      {lang === 'bn' ? 'সকালের লক্ষ্য সীমা' : 'Target Meal Limits'}
+                      {lang === 'bn' ? 'যাচাইকৃত সীমা' : 'Enforced Bounds'}
                     </th>
                     <th className="py-3 px-4 font-bold">
-                      {lang === 'bn' ? 'কঠোরভাবে বর্জিত উপকরণ' : 'Strictly Excluded'}
+                      {lang === 'bn' ? 'বর্জিত উপকরণ' : 'Strictly Filtered Out'}
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#ffe1e2]">
-                  {WELLNESS_TABLE.map((row) => (
+                  {CONSTRAINT_TABLE.map((row) => (
                     <tr key={row.modeEn} className="align-top">
                       <td className="py-3 px-4 font-semibold text-[#2d0b10]">
                         {lang === 'bn' ? row.modeBn : row.modeEn}
@@ -217,7 +217,7 @@ export function MethodologyModal({ lang, onClose }: MethodologyModalProps) {
           <div className="space-y-3">
             <h3 className="font-editorial text-xl font-semibold text-[#2d0b10]">
               {lang === 'bn'
-                ? 'প্রায়শই জিজ্ঞাসিত প্রশ্ন (স্বচ্ছতা ও সীমাবদ্ধতা)'
+                ? 'প্রায়শই জিজ্ঞাসিত প্রশ্ন (পদ্ধতি ও সীমাবদ্ধতা)'
                 : 'Frequently Asked Questions — Methodology & Limitations'}
             </h3>
             <div className="space-y-2.5">

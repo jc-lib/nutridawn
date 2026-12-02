@@ -77,7 +77,7 @@ export function CookModeModal({
       role="dialog"
       aria-modal="true"
       aria-label={recipe.title}
-      className="fixed inset-0 z-50 bg-[#2d0b10] text-[#fff8f7] flex flex-col no-print"
+      className="fixed inset-0 z-50 bg-[#4E070C] text-[#FFF9F3] flex flex-col no-print"
     >
       {/* Top Bar */}
       <div className="px-5 sm:px-8 h-16 border-b border-white/15 flex items-center justify-between gap-4">
@@ -100,7 +100,7 @@ export function CookModeModal({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#ae2818] text-xs sm:text-sm font-bold hover:bg-[#ffdad4] transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#D22701] text-xs sm:text-sm font-bold hover:bg-[#FDE4CE] transition-colors whitespace-nowrap cursor-pointer"
           >
             <X className="w-4 h-4" />
             <span>{t(lang, 'exitCookModeBtn')}</span>
@@ -121,7 +121,7 @@ export function CookModeModal({
                   key={idx}
                   className="py-2 border-b border-white/12 flex items-baseline gap-2"
                 >
-                  <span className="font-mono tabular-nums font-bold text-[#ffdad4] shrink-0">
+                  <span className="font-mono tabular-nums font-bold text-[#FDE4CE] shrink-0">
                     {scaleQuantity(ing.quantity, servings)}
                   </span>
                   <span>{ing.displayName}</span>
@@ -131,7 +131,7 @@ export function CookModeModal({
           </div>
         ) : (
           <div className="space-y-8">
-            <div className="flex items-center justify-between text-sm text-[#ffdad4] font-mono tabular-nums">
+            <div className="flex items-center justify-between text-sm text-[#FDE4CE] font-mono tabular-nums">
               <span>
                 {t(lang, 'stepOf')} {stepIdx + 1} / {totalSteps}
               </span>
@@ -144,9 +144,9 @@ export function CookModeModal({
                     onClick={() => setStepIdx(idx)}
                     className={`h-1.5 rounded-full transition-all cursor-pointer ${
                       idx === stepIdx
-                        ? 'w-8 bg-[#d54430]'
+                        ? 'w-8 bg-[#FF670E]'
                         : idx < stepIdx
-                          ? 'w-4 bg-[#6CB591]'
+                          ? 'w-4 bg-[#AAD15F]'
                           : 'w-4 bg-white/25'
                     }`}
                   />
@@ -154,14 +154,14 @@ export function CookModeModal({
               </div>
             </div>
 
-            <p className="font-editorial text-2xl sm:text-4xl lg:text-[2.65rem] leading-[1.35] font-normal text-[#fff8f7]">
+            <p className="font-editorial text-2xl sm:text-4xl lg:text-[2.65rem] leading-[1.35] font-normal text-[#FFF9F3]">
               {activeStep}
             </p>
 
             {/* Step Timer Controls */}
             <div className="pt-4 flex flex-wrap items-center gap-3">
               <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/10 border border-white/15">
-                <Clock className="w-5 h-5 text-[#ffdad4]" />
+                <Clock className="w-5 h-5 text-[#FDE4CE]" />
                 <span className="font-mono tabular-nums text-2xl font-bold">
                   {formatTimer(secondsLeft)}
                 </span>
@@ -241,7 +241,7 @@ export function CookModeModal({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#AAD15F] hover:brightness-95 text-[#2F4508] text-sm font-bold transition-all whitespace-nowrap cursor-pointer"
           >
             <Check className="w-4 h-4" />
             <span>{t(lang, 'stepFinish')}</span>

@@ -196,14 +196,14 @@ export function PreferenceStudio({
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12"
     >
       {isReturningUser && (
-        <div className="mb-5 px-5 py-3.5 rounded-xl bg-white border border-[#e2bfb8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p className="text-sm text-[#2d0b10] font-medium">
+        <div className="mb-5 px-5 py-3.5 rounded-xl bg-white border border-[#E2D5CD] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-sm text-[#4E070C] font-medium">
             {t(lang, 'returningBanner')}
           </p>
           <button
             type="button"
             onClick={onResetProfile}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#a33948] hover:text-[#ae2818] hover:underline whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D22701] hover:text-[#FF670E] hover:underline whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{t(lang, 'resetProfileBtn')}</span>
@@ -211,17 +211,17 @@ export function PreferenceStudio({
         </div>
       )}
 
-      <div className="bg-white border border-[#e2bfb8] rounded-2xl p-6 sm:p-8 lg:p-10 space-y-8 shadow-xs">
+      <div className="bg-white border border-[#E2D5CD] rounded-2xl p-6 sm:p-8 lg:p-10 space-y-8 shadow-xs">
         {/* Core 4-Variable Personalisation Studio + Optional Pantry Input */}
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="space-y-1.5">
-              <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#2d0b10]">
+              <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#4E070C]">
                 {lang === 'bn'
                   ? 'আপনার সকালের খাবারের পছন্দ ও সময় নির্ধারণ করুন'
                   : 'Personalise Your Morning Preferences & Constraints'}
               </h2>
-              <p className="text-sm sm:text-base text-[#4f3733]">
+              <p className="text-sm sm:text-base text-[#4A2511]">
                 {lang === 'bn'
                   ? 'রান্নার ধরন, খাদ্যাভ্যাস, প্রস্তুতির সময় এবং ব্যক্তিগত উপাদান-সংক্রান্ত পছন্দ বেছে নিন।'
                   : 'Select your preferred cuisine, dietary style, preparation time, and user-supplied ingredient constraints.'}
@@ -233,14 +233,14 @@ export function PreferenceStudio({
                 type="button"
                 onClick={() => setShowHowItWorks((v) => !v)}
                 aria-expanded={showHowItWorks}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#fff0f0] border border-[#e2bfb8] text-xs font-semibold text-[#2d0b10] hover:border-[#ae2818] hover:text-[#ae2818] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFF3E8] border border-[#E2D5CD] text-xs font-semibold text-[#4E070C] hover:border-[#FF670E] hover:text-[#D22701] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Workflow className="w-3.5 h-3.5 text-[#ae2818]" />
+                <Workflow className="w-3.5 h-3.5 text-[#D22701]" />
                 <span>
                   {lang === 'bn' ? 'কীভাবে কাজ করে' : 'How NutriDawn Works'}
                 </span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-[#8e706b] transition-transform ${
+                  className={`w-3.5 h-3.5 text-[#7C4A32] transition-transform ${
                     showHowItWorks ? 'rotate-180' : ''
                   }`}
                 />
@@ -249,7 +249,7 @@ export function PreferenceStudio({
               <button
                 type="button"
                 onClick={onOpenMethodology}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#ae2818] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D22701] hover:text-[#FF670E] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Info className="w-3.5 h-3.5" />
                 <span>{t(lang, 'methodologyLinkLabel')}</span>
@@ -259,23 +259,23 @@ export function PreferenceStudio({
 
           {/* Points 17 & 18: Collapsible 5-Step Flow + High-Level Structured Instruction Transparency */}
           {showHowItWorks && (
-            <div className="p-4 sm:p-5 rounded-xl bg-[#fff0f0] border border-[#e2bfb8] space-y-3.5">
+            <div className="p-4 sm:p-5 rounded-xl bg-[#FFF3E8] border border-[#E2D5CD] space-y-3.5">
               <div className="flex flex-wrap items-center gap-2">
                 {HOW_IT_WORKS_STEPS.map((step, idx) => (
                   <div key={step.num} className="flex items-center gap-2">
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#e2bfb8] text-xs font-semibold text-[#2d0b10]">
-                      <span className="w-5 h-5 rounded-full bg-[#ae2818] text-white font-mono text-[11px] flex items-center justify-center shrink-0">
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#E2D5CD] text-xs font-semibold text-[#4E070C]">
+                      <span className="w-5 h-5 rounded-full bg-[#D22701] text-white font-mono text-[11px] flex items-center justify-center shrink-0">
                         {step.num}
                       </span>
                       <span>{lang === 'bn' ? step.bn : step.en}</span>
                     </div>
                     {idx < HOW_IT_WORKS_STEPS.length - 1 && (
-                      <ArrowRight className="w-3.5 h-3.5 text-[#a33948] shrink-0" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#FF670E] shrink-0" />
                     )}
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-[#4f3733] leading-relaxed">
+              <p className="text-xs text-[#4A2511] leading-relaxed">
                 {lang === 'bn'
                   ? 'আপনার নির্বাচিত রান্নার ধরন, খাদ্যাভ্যাস, প্রস্তুতির সময় এবং উপাদান-সংক্রান্ত বিধিনিষেধগুলো এআই-এর জন্য সুগঠিত নির্দেশিকায় রূপান্তরিত হয় এবং প্রদর্শনের আগে প্রতিটি পদ গার্ডরেল ও পুষ্টি-হিসাব অনুযায়ী যাচাই করা হয়।'
                   : 'Your selected preferences, time limits, and ingredient constraints are converted into structured culinary instructions for the AI, and every generated dish passes automated ingredient, timing, and macro consistency checks before display.'}
@@ -285,7 +285,7 @@ export function PreferenceStudio({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
             {/* Cuisine */}
-            <div className="rounded-xl bg-[#fff0f0] border border-[#e2bfb8] p-4">
+            <div className="rounded-xl bg-[#FFF3E8] border border-[#E2D5CD] p-4">
               <button
                 type="button"
                 onClick={() => toggleCard('cuisine')}
@@ -293,21 +293,21 @@ export function PreferenceStudio({
                 aria-expanded={openCard === 'cuisine'}
               >
                 <div className="min-w-0">
-                  <span className="block text-xs font-medium text-[#8e706b]">
+                  <span className="block text-xs font-medium text-[#7C4A32]">
                     {t(lang, 'cuisineTitle')}
                   </span>
-                  <span className="block text-sm font-bold text-[#2d0b10] mt-0.5 truncate">
+                  <span className="block text-sm font-bold text-[#4E070C] mt-0.5 truncate">
                     {lang === 'bn' ? selectedCuisine.labelBn : selectedCuisine.labelEn}
                   </span>
                 </div>
                 <ChevronDown
-                  className={`w-4 h-4 text-[#ae2818] shrink-0 transition-transform ${
+                  className={`w-4 h-4 text-[#D22701] shrink-0 transition-transform ${
                     openCard === 'cuisine' ? 'rotate-180' : ''
                   }`}
                 />
               </button>
               {openCard === 'cuisine' && (
-                <div className="mt-3 pt-3 border-t border-[#e2bfb8]/70 flex flex-col gap-1.5">
+                <div className="mt-3 pt-3 border-t border-[#E2D5CD] flex flex-col gap-1.5">
                   {CUISINES.map((c) => {
                     const active = profile.cuisine === c.id;
                     return (
@@ -320,8 +320,8 @@ export function PreferenceStudio({
                         }}
                         className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#ae2818] text-white font-semibold'
-                            : 'bg-white text-[#2d0b10] hover:bg-[#ffe1e2]'
+                            ? 'bg-[#D22701] text-white font-semibold'
+                            : 'bg-white text-[#4E070C] hover:bg-[#FDE4CE]'
                         }`}
                       >
                         {lang === 'bn' ? c.labelBn : c.labelEn}
@@ -333,7 +333,7 @@ export function PreferenceStudio({
             </div>
 
             {/* Diet */}
-            <div className="rounded-xl bg-[#fff0f0] border border-[#e2bfb8] p-4">
+            <div className="rounded-xl bg-[#FFF3E8] border border-[#E2D5CD] p-4">
               <button
                 type="button"
                 onClick={() => toggleCard('diet')}
@@ -341,21 +341,21 @@ export function PreferenceStudio({
                 aria-expanded={openCard === 'diet'}
               >
                 <div className="min-w-0">
-                  <span className="block text-xs font-medium text-[#8e706b]">
+                  <span className="block text-xs font-medium text-[#7C4A32]">
                     {t(lang, 'dietTitle')}
                   </span>
-                  <span className="block text-sm font-bold text-[#2d0b10] mt-0.5 truncate">
+                  <span className="block text-sm font-bold text-[#4E070C] mt-0.5 truncate">
                     {lang === 'bn' ? selectedDiet.labelBn : selectedDiet.labelEn}
                   </span>
                 </div>
                 <ChevronDown
-                  className={`w-4 h-4 text-[#ae2818] shrink-0 transition-transform ${
+                  className={`w-4 h-4 text-[#D22701] shrink-0 transition-transform ${
                     openCard === 'diet' ? 'rotate-180' : ''
                   }`}
                 />
               </button>
               {openCard === 'diet' && (
-                <div className="mt-3 pt-3 border-t border-[#e2bfb8]/70 flex flex-col gap-1.5">
+                <div className="mt-3 pt-3 border-t border-[#E2D5CD] flex flex-col gap-1.5">
                   {DIET_TYPES.map((d) => {
                     const active = profile.dietType === d.id;
                     return (
@@ -368,8 +368,8 @@ export function PreferenceStudio({
                         }}
                         className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#ae2818] text-white font-semibold'
-                            : 'bg-white text-[#2d0b10] hover:bg-[#ffe1e2]'
+                            ? 'bg-[#D22701] text-white font-semibold'
+                            : 'bg-white text-[#4E070C] hover:bg-[#FDE4CE]'
                         }`}
                       >
                         {lang === 'bn' ? d.labelBn : d.labelEn}
@@ -381,7 +381,7 @@ export function PreferenceStudio({
             </div>
 
             {/* Max Prep Time */}
-            <div className="rounded-xl bg-[#fff0f0] border border-[#e2bfb8] p-4">
+            <div className="rounded-xl bg-[#FFF3E8] border border-[#E2D5CD] p-4">
               <button
                 type="button"
                 onClick={() => toggleCard('prep')}
@@ -389,21 +389,21 @@ export function PreferenceStudio({
                 aria-expanded={openCard === 'prep'}
               >
                 <div className="min-w-0">
-                  <span className="block text-xs font-medium text-[#8e706b]">
+                  <span className="block text-xs font-medium text-[#7C4A32]">
                     {t(lang, 'prepTitle')}
                   </span>
-                  <span className="block text-sm font-bold text-[#2d0b10] mt-0.5 truncate">
+                  <span className="block text-sm font-bold text-[#4E070C] mt-0.5 truncate">
                     {lang === 'bn' ? selectedPrep.labelBn : selectedPrep.labelEn}
                   </span>
                 </div>
                 <ChevronDown
-                  className={`w-4 h-4 text-[#ae2818] shrink-0 transition-transform ${
+                  className={`w-4 h-4 text-[#D22701] shrink-0 transition-transform ${
                     openCard === 'prep' ? 'rotate-180' : ''
                   }`}
                 />
               </button>
               {openCard === 'prep' && (
-                <div className="mt-3 pt-3 border-t border-[#e2bfb8]/70 flex flex-col gap-1.5">
+                <div className="mt-3 pt-3 border-t border-[#E2D5CD] flex flex-col gap-1.5">
                   {PREP_TIMES.map((p) => {
                     const active = profile.maxPrepMinutes === p.id;
                     return (
@@ -416,8 +416,8 @@ export function PreferenceStudio({
                         }}
                         className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#ae2818] text-white font-semibold'
-                            : 'bg-white text-[#2d0b10] hover:bg-[#ffe1e2]'
+                            ? 'bg-[#D22701] text-white font-semibold'
+                            : 'bg-white text-[#4E070C] hover:bg-[#FDE4CE]'
                         }`}
                       >
                         {lang === 'bn' ? p.labelBn : p.labelEn}
@@ -429,7 +429,7 @@ export function PreferenceStudio({
             </div>
 
             {/* User-Supplied Dietary Constraint / Preference */}
-            <div className="rounded-xl bg-[#fff0f0] border border-[#e2bfb8] p-4">
+            <div className="rounded-xl bg-[#FFF3E8] border border-[#E2D5CD] p-4">
               <button
                 type="button"
                 onClick={() => toggleCard('condition')}
@@ -437,25 +437,25 @@ export function PreferenceStudio({
                 aria-expanded={openCard === 'condition'}
               >
                 <div className="min-w-0">
-                  <span className="block text-xs font-medium text-[#8e706b]">
+                  <span className="block text-xs font-medium text-[#7C4A32]">
                     {lang === 'bn'
                       ? 'খাদ্য ও উপাদান পছন্দ'
                       : 'Dietary Focus & Constraints'}
                   </span>
-                  <span className="block text-sm font-bold text-[#2d0b10] mt-0.5 truncate">
+                  <span className="block text-sm font-bold text-[#4E070C] mt-0.5 truncate">
                     {lang === 'bn'
                       ? selectedCondition.shortBn
                       : selectedCondition.shortEn}
                   </span>
                 </div>
                 <ChevronDown
-                  className={`w-4 h-4 text-[#ae2818] shrink-0 transition-transform ${
+                  className={`w-4 h-4 text-[#D22701] shrink-0 transition-transform ${
                     openCard === 'condition' ? 'rotate-180' : ''
                   }`}
                 />
               </button>
               {openCard === 'condition' && (
-                <div className="mt-3 pt-3 border-t border-[#e2bfb8]/70 flex flex-col gap-1.5">
+                <div className="mt-3 pt-3 border-t border-[#E2D5CD] flex flex-col gap-1.5">
                   {HEALTH_CONDITIONS.map((cond) => {
                     const active = profile.healthCondition === cond.id;
                     return (
@@ -471,8 +471,8 @@ export function PreferenceStudio({
                         }}
                         className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#ae2818] text-white font-semibold'
-                            : 'bg-white text-[#2d0b10] hover:bg-[#ffe1e2]'
+                            ? 'bg-[#D22701] text-white font-semibold'
+                            : 'bg-white text-[#4E070C] hover:bg-[#FDE4CE]'
                         }`}
                       >
                         {lang === 'bn' ? cond.labelBn : cond.labelEn}
@@ -488,7 +488,7 @@ export function PreferenceStudio({
           <div className="space-y-2">
             <label
               htmlFor="pantry-input"
-              className="block text-xs font-semibold text-[#8e706b]"
+              className="block text-xs font-semibold text-[#7C4A32]"
             >
               {t(lang, 'pantryInputLabel')}
             </label>
@@ -500,13 +500,13 @@ export function PreferenceStudio({
                 onChangeProfile({ ...profile, pantryInput: e.target.value })
               }
               placeholder={t(lang, 'pantryInputPlaceholder')}
-              className="w-full px-4 py-3 rounded-xl bg-[#fff0f0] border border-[#e2bfb8] text-sm text-[#2d0b10] placeholder:text-[#8e706b] focus:bg-white focus:border-[#ae2818] transition-colors"
+              className="w-full px-4 py-3 rounded-xl bg-[#FFF3E8] border border-[#E2D5CD] text-sm text-[#4E070C] placeholder:text-[#7C4A32] focus:bg-white focus:border-[#FF670E] transition-colors"
             />
 
             {/* Point 24: Graceful conflict / incomplete input warning banner */}
             {conflictWarnings.length > 0 && (
-              <div className="p-3.5 rounded-xl bg-[#fff6e5] border border-[#d97706]/40 flex items-start gap-2.5 text-xs text-[#78350f] leading-relaxed">
-                <AlertTriangle className="w-4 h-4 text-[#d97706] shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-xl bg-[#FEF3C7] border border-[#D99000]/50 flex items-start gap-2.5 text-xs text-[#4A2511] leading-relaxed">
+                <AlertTriangle className="w-4 h-4 text-[#D99000] shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   {conflictWarnings.map((msg, i) => (
                     <p key={i}>{msg}</p>
@@ -518,9 +518,9 @@ export function PreferenceStudio({
         </div>
 
         {/* Action Footer */}
-        <div className="pt-6 border-t border-[#e2bfb8]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="inline-flex items-center gap-2 text-xs text-[#4f3733]">
-            <Lock className="w-3.5 h-3.5 text-[#a33948] shrink-0" />
+        <div className="pt-6 border-t border-[#E2D5CD] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="inline-flex items-center gap-2 text-xs text-[#4A2511]">
+            <Lock className="w-3.5 h-3.5 text-[#D99000] shrink-0" />
             <span>{t(lang, 'privacyNote')}</span>
           </p>
 

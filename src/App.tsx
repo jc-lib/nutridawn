@@ -73,9 +73,16 @@ export default function App() {
   const [savedRecipes, setSavedRecipes] = useState<RecipeOption[]>(() =>
     loadJson<RecipeOption[]>(STORAGE_KEYS.savedRecipes, [])
   );
-  const [basketItems, setBasketItems] = useState<BasketItem[]>(() =>
-    loadJson<BasketItem[]>(STORAGE_KEYS.basket, [])
-  );
+
+  // Start with a fresh Morning Basket on page load / Ctrl+Shift+R and clear any stale localStorage basket
+  const [basketItems, setBasketItems] = useState<BasketItem[]>(() => {
+    try {
+      window.localStorage.removeItem(STORAGE_KEYS.basket);
+    } catch {
+      // ignore storage errors
+    }
+    return [];
+  });
 
   const [cookModeOpen, setCookModeOpen] = useState(false);
   const [basketOpen, setBasketOpen] = useState(false);
@@ -114,10 +121,6 @@ export default function App() {
     );
   }, [savedRecipes]);
 
-  useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEYS.basket, JSON.stringify(basketItems));
-  }, [basketItems]);
-
   const savedIds = useMemo(
     () => new Set(savedRecipes.map((r) => r.id)),
     [savedRecipes]
@@ -136,7 +139,9 @@ export default function App() {
   const handleResetProfile = () => {
     setProfile(DEFAULT_PROFILE);
     setIsReturningUser(false);
+    setBasketItems([]);
     window.localStorage.removeItem(STORAGE_KEYS.profile);
+    window.localStorage.removeItem(STORAGE_KEYS.basket);
     showToast(
       lang === 'bn' ? 'পছন্দ রিসেট করা হয়েছে' : 'Saved profile cleared.'
     );
@@ -152,6 +157,7 @@ export default function App() {
   const handleLoadCuratedPantry = () => {
     setApiError(null);
     setSelectedRecipe(null);
+    setBasketItems([]);
     setIsOfflineSource(true);
     const curated = getCuratedFallbackRecipes(profile, lang);
     setOptions(curated);
@@ -161,6 +167,7 @@ export default function App() {
   const handleGenerate = async (avoidPrevious = false) => {
     setApiError(null);
     setSelectedRecipe(null);
+    setBasketItems([]);
     setIsOfflineSource(false);
     setIsGenerating(true);
     setProgressPct(14);

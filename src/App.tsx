@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, BookOpen, Key, RefreshCw } from 'lucide-react';
+import { AlertCircle, BookOpen, RefreshCw } from 'lucide-react';
 import type {
   ApiSettings,
   BasketItem,
@@ -318,30 +318,13 @@ export default function App() {
         hasOptions={options.length > 0}
         savedCount={savedRecipes.length}
         basketCount={basketItems.length}
+        apiBadgeLabel={apiBadgeLabel}
         onNavigateSection={handleNavigate}
         onOpenSaved={() => setSavedOpen(true)}
         onOpenBasket={() => setBasketOpen(true)}
         onOpenMethodology={() => setMethodologyOpen(true)}
+        onOpenApiSettings={() => setApiModalOpen(true)}
       />
-
-      {/* Compact Key-Icon API Settings Bar aligned with NutriDawn Editorial Theme */}
-      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-2.5 flex justify-end">
-        <button
-          type="button"
-          onClick={() => setApiModalOpen(true)}
-          title={
-            lang === 'bn'
-              ? 'API কী ও AI ইঞ্জিন পরিবর্তন করুন'
-              : 'Configure AI Engine & API Key'
-          }
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#e2bfb8] text-xs font-bold text-[#ae2818] hover:bg-[#ffe9e9] hover:border-[#ae2818] shadow-2xs transition-colors cursor-pointer"
-        >
-          <Key className="w-3.5 h-3.5 text-[#ae2818]" />
-          <span>
-            {lang === 'bn' ? `API ইঞ্জিন: ${apiBadgeLabel}` : `AI Engine: ${apiBadgeLabel}`}
-          </span>
-        </button>
-      </div>
 
       <main className="flex-1 w-full">
         {!selectedRecipe ? (

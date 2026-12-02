@@ -302,20 +302,20 @@ export const HEALTH_QUOTES: {
   },
 ];
 
-// Verified Copyleft (CC-BY-SA / Public Domain) Wikimedia Commons Food Photography
+// Bundled local assets via Vite's new URL(..., import.meta.url) so GitHub Pages always resolves them
 export const STUDIO_IMAGES = {
-  hero: 'https://commons.wikimedia.org/wiki/Special:FilePath/Poha_snack.jpg?width=900',
-  bengali: 'https://commons.wikimedia.org/wiki/Special:FilePath/Aloo_Paratha_also_known_as_Batatay_Jo_Phulko.jpg?width=900',
-  poha_upma: 'https://commons.wikimedia.org/wiki/Special:FilePath/Kanda_Poha.jpg?width=900',
-  chilla_pancake: 'https://commons.wikimedia.org/wiki/Special:FilePath/Besan_cheela.jpg?width=900',
-  doi_chira_bowl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Dahi_Chura.jpg?width=900',
-  khichdi_daliya: 'https://commons.wikimedia.org/wiki/Special:FilePath/Moong_Dal_Khichdi.jpg?width=900',
-  idli_dosa: 'https://commons.wikimedia.org/wiki/Special:FilePath/Idli_Sambar.jpg?width=900',
-  sprout_paneer_bowl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sprouted_moong_salad.jpg?width=900',
-  sattu_toast: 'https://commons.wikimedia.org/wiki/Special:FilePath/Avocado_toast_with_poached_egg.jpg?width=900',
-  eggs_toast: 'https://commons.wikimedia.org/wiki/Special:FilePath/Masala_Omelette.jpg?width=900',
-  sweet_oats_bowl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Oatmeal_with_berries.jpg?width=900',
-  paratha_dal: 'https://commons.wikimedia.org/wiki/Special:FilePath/Aloo_Paratha_also_known_as_Batatay_Jo_Phulko.jpg?width=900',
+  hero: new URL('../assets/images/hero_morning_table_1795880206513.jpg', import.meta.url).href,
+  bengali: new URL('../assets/images/dish_bengali_heritage_1795880208020.jpg', import.meta.url).href,
+  poha_upma: new URL('../assets/images/dish_poha_upma_1796127932299.jpg', import.meta.url).href,
+  chilla_pancake: new URL('../assets/images/dish_pan_indian_quick_1795880207738.jpg', import.meta.url).href,
+  doi_chira_bowl: new URL('../assets/images/dish_doi_chira_bowl_1796127933785.jpg', import.meta.url).href,
+  khichdi_daliya: new URL('../assets/images/dish_khichdi_daliya_1796127934664.jpg', import.meta.url).href,
+  idli_dosa: new URL('../assets/images/dish_idli_dosa_1796127936277.jpg', import.meta.url).href,
+  sprout_paneer_bowl: new URL('../assets/images/dish_sprout_paneer_bowl_1796127937936.jpg', import.meta.url).href,
+  sattu_toast: new URL('../assets/images/dish_sattu_toast_1796127936709.jpg', import.meta.url).href,
+  eggs_toast: new URL('../assets/images/dish_protein_eggs_1795880210038.jpg', import.meta.url).href,
+  sweet_oats_bowl: new URL('../assets/images/dish_continental_bowl_1795880210393.jpg', import.meta.url).href,
+  paratha_dal: new URL('../assets/images/dish_weekend_classic_1795880212513.jpg', import.meta.url).href,
 } as const;
 
 export const HERO_SHOWCASE_SLIDES = [
@@ -534,10 +534,10 @@ export async function fetchCopyleftDishImage(
   if (!rawQuery) return fallback;
 
   try {
-    const searchQuery = `${rawQuery} food dish`;
+    const searchQuery = `${rawQuery} food`;
     const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(
       searchQuery
-    )}&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json&origin=*`;
+    )}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json&origin=*`;
 
     const res = await fetch(apiUrl);
     if (!res.ok) return fallback;
@@ -554,7 +554,7 @@ export async function fetchCopyleftDishImage(
       return (
         url &&
         /\.(jpg|jpeg|png|webp)$/i.test(title) &&
-        !/logo|icon|map|diagram|flag|chart/i.test(title)
+        !/logo|icon|map|diagram|flag|chart|svg/i.test(title)
       );
     });
 

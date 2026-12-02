@@ -7,26 +7,26 @@
 }
 
 :root {
-  --nd-surface: #fff8f7;
-  --nd-surface-dim: #ffced0;
-  --nd-surface-container-lowest: #ffffff;
-  --nd-surface-container-low: #fff0f0;
-  --nd-surface-container: #ffe9e9;
-  --nd-surface-container-high: #ffe1e2;
-  --nd-surface-container-highest: #ffdadb;
-  --nd-on-surface: #2d0b10;
-  --nd-on-surface-variant: #4f3733;
-  --nd-outline: #8e706b;
-  --nd-outline-variant: #e2bfb8;
-  --nd-primary: #ae2818;
-  --nd-primary-vibrant: #d54430;
-  --nd-primary-fixed: #ffdad4;
-  --nd-on-primary-fixed: #400100;
-  --nd-secondary: #a33948;
-  --nd-secondary-fixed: #ffdadb;
-  --nd-on-secondary-fixed: #40000e;
-  --nd-tertiary: #7c41a2;
-  --nd-tertiary-fixed: #f4d9ff;
+  --nd-surface: #FFF9F3;
+  --nd-surface-dim: #F7D4BA;
+  --nd-surface-container-lowest: #FFFFFF;
+  --nd-surface-container-low: #FFF3E8;
+  --nd-surface-container: #FDE4CE;
+  --nd-surface-container-high: #FAD6B8;
+  --nd-surface-container-highest: #F5C7A3;
+  --nd-on-surface: #4E070C;
+  --nd-on-surface-variant: #4A2511;
+  --nd-outline: #7C4A32;
+  --nd-outline-variant: #E2D5CD;
+  --nd-primary: #D22701;
+  --nd-primary-vibrant: #FF670E;
+  --nd-primary-fixed: #FDE4CE;
+  --nd-on-primary-fixed: #4E070C;
+  --nd-secondary: #D99000;
+  --nd-secondary-fixed: #FEF3C7;
+  --nd-on-secondary-fixed: #4A2511;
+  --nd-tertiary: #AAD15F;
+  --nd-tertiary-fixed: #ECF7D6;
 }
 
 @layer base {
@@ -59,21 +59,21 @@
 .nd-sunrise-header {
   background: linear-gradient(135deg, #9e1f12 0%, #c93722 50%, #e05a2b 100%);
   color: #ffffff;
-  border-bottom: 2px solid #ffdad4;
+  border-bottom: 2px solid #FDE4CE;
   box-shadow: 0 4px 20px rgba(174, 40, 24, 0.22);
 }
 
 .nd-btn-sunrise {
-  background: linear-gradient(135deg, #ae2818 0%, #d54430 100%);
+  background: linear-gradient(135deg, #D22701 0%, #FF670E 100%);
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(174, 40, 24, 0.24);
+  box-shadow: 0 6px 16px rgba(210, 39, 1, 0.24);
   transition: filter 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .nd-btn-sunrise:hover {
   filter: brightness(1.06);
   transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(209, 65, 46, 0.32);
+  box-shadow: 0 8px 22px rgba(255, 103, 14, 0.32);
 }
 
 .lang-bn {

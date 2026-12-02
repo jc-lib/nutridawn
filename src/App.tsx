@@ -99,6 +99,49 @@ export default function App() {
     toastTimerRef.current = window.setTimeout(() => setToast(null), 3000);
   };
 
+  // Render crisp circular favicon via canvas (avoids SVG data-URI external image blocking)
+  useEffect(() => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = NUTRIDAWN_LOGO_URL;
+    img.onload = () => {
+      try {
+        const size = 128;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+
+        const scale = 1.26;
+        const drawSize = size * scale;
+        const offset = (size - drawSize) / 2;
+        ctx.drawImage(img, offset, offset, drawSize, drawSize);
+        ctx.restore();
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const link =
+          (document.getElementById('nd-favicon') as HTMLLinkElement | null) ||
+          (document.querySelector("link[rel='icon']") as HTMLLinkElement | null);
+        if (link) {
+          link.type = 'image/png';
+          link.href = dataUrl;
+        }
+      } catch {
+        // fallback to standard icon link if canvas export is restricted
+      }
+    };
+  }, []);
+
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEYS.language, lang);
     document.documentElement.lang = lang === 'bn' ? 'bn' : 'en';
@@ -265,14 +308,22 @@ export default function App() {
 
   const handleCopyBasket = async () => {
     if (basketItems.length === 0) return;
-    const header =
-      lang === 'bn'
-        ? 'NutriDawn সকালের বাজারের তালিকা:'
-        : 'NutriDawn Morning Grocery List:';
-    const lines = basketItems.map(
-      (i) => `• ${i.displayName} (${i.quantity}) — [${i.englishSearchQuery}]`
-    );
-    const text = `${header}\n${lines.join('\n')}`;
+    const seen = new Set<string>();
+    const cleanNames: string[] = [];
+
+    for (const item of basketItems) {
+      const base = (item.englishSearchQuery || item.displayName)
+        .split(',')[0]
+        .replace(/\([^)]*\)/g, '')
+        .trim();
+      const key = base.toLowerCase();
+      if (base && !seen.has(key)) {
+        seen.add(key);
+        cleanNames.push(base);
+      }
+    }
+
+    const text = cleanNames.join(', ');
     try {
       await navigator.clipboard.writeText(text);
       showToast(t(lang, 'basketCopiedToast'));

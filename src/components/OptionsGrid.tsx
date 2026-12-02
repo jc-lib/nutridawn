@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Bookmark, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Bookmark, Info, RefreshCw, ShieldCheck } from 'lucide-react';
 import type { Language, RecipeOption } from '../types/nutridawn';
 import { fetchCopyleftDishImage, resolveDishImage } from '../data/config';
 import { t } from '../data/i18n';
@@ -278,6 +278,16 @@ export function OptionsGrid({
             onToggleSave={() => onToggleSave(recipe)}
           />
         ))}
+      </div>
+
+      {/* Point 19: Concise non-medical safety notice directly below recommendations */}
+      <div className="mt-6 px-4 py-3 rounded-xl bg-[#fff0f0] border border-[#e2bfb8]/80 flex items-start gap-2.5 text-xs text-[#4f3733] leading-relaxed">
+        <Info className="w-4 h-4 text-[#ae2818] shrink-0 mt-0.5" />
+        <p>
+          {lang === 'bn'
+            ? 'এআই-সহায়তায় তৈরি সাধারণ সকালের খাবারের পরামর্শ—এটি কোনো চিকিৎসা বা ডায়েট প্রেসক্রিপশন নয়। বিশেষ শারীরিক অবস্থা, ফুড অ্যালার্জি বা নির্ধারিত ডায়েটের জন্য অবশ্যই যোগ্য চিকিৎসক বা ডায়েটিশিয়ানের পরামর্শ নিন।'
+            : 'AI-generated general breakfast suggestions for everyday meal planning — not a medical or dietary prescription. Consult a qualified healthcare professional or dietitian for medical conditions, food allergies, or prescribed diets.'}
+        </p>
       </div>
     </section>
   );

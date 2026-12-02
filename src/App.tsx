@@ -315,7 +315,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col bg-[#fff8f7] text-[#2d0b10] ${
+      className={`min-h-screen flex flex-col bg-[#FFF9F3] text-[#4E070C] ${
         lang === 'bn' ? 'lang-bn' : ''
       }`}
     >
@@ -361,14 +361,14 @@ export default function App() {
             {/* Clear Error Banner with Retry + Curated Offline Fallback */}
             {apiError && !isGenerating && (
               <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-                <div className="bg-white border border-[#a33948]/45 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+                <div className="bg-white border border-[#D22701]/40 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
                   <div className="flex items-start gap-3">
-                    <AlertCircle className="w-5 h-5 text-[#ae2818] shrink-0 mt-0.5" />
+                    <AlertCircle className="w-5 h-5 text-[#D22701] shrink-0 mt-0.5" />
                     <div className="space-y-1">
-                      <h3 className="text-sm font-bold text-[#2d0b10]">
+                      <h3 className="text-sm font-bold text-[#4E070C]">
                         {t(lang, 'errorTitle')}
                       </h3>
-                      <p className="text-xs sm:text-sm text-[#4f3733]">
+                      <p className="text-xs sm:text-sm text-[#4A2511]">
                         {apiError}
                       </p>
                     </div>
@@ -385,7 +385,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleLoadCuratedPantry}
-                      className="inline-flex items-center px-4 py-2 rounded-lg bg-[#ffe9e9] border border-[#e2bfb8] text-xs sm:text-sm font-semibold text-[#ae2818] hover:bg-[#ffe1e2] transition-colors whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center px-4 py-2 rounded-lg bg-[#FDE4CE]/75 border border-[#E2D5CD] text-xs sm:text-sm font-semibold text-[#D22701] hover:bg-[#FDE4CE] transition-colors whitespace-nowrap cursor-pointer"
                     >
                       {t(lang, 'useOfflineBtn')}
                     </button>
@@ -435,35 +435,35 @@ export default function App() {
       </main>
 
       {/* Editorial Footer with NutriDawn Logo & Methodology / Disclaimer Modal Link */}
-      <footer className="border-t border-[#e2bfb8] bg-[#fff0f0] mt-12">
+      <footer className="border-t border-[#E2D5CD] bg-[#FFF3E8] mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <p className="text-xs text-[#4f3733] leading-relaxed max-w-3xl">
+            <p className="text-xs text-[#4A2511] leading-relaxed max-w-3xl">
               {t(lang, 'clinicalAlignment')}
             </p>
             <button
               type="button"
               onClick={() => setMethodologyOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-[#e2bfb8] text-xs font-bold text-[#ae2818] hover:border-[#ae2818] hover:bg-[#ffe9e9] transition-colors whitespace-nowrap shrink-0 self-start md:self-auto cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-[#E2D5CD] text-xs font-bold text-[#D22701] hover:border-[#FF670E] hover:bg-[#FDE4CE]/60 transition-colors whitespace-nowrap shrink-0 self-start md:self-auto cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>{t(lang, 'methodologyLinkLabel')}</span>
             </button>
           </div>
-          <div className="pt-3 border-t border-[#e2bfb8]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#4f3733]">
+          <div className="pt-3 border-t border-[#E2D5CD] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#4A2511]">
             <div className="inline-flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-full bg-white overflow-hidden border border-[#e2bfb8] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-full bg-white overflow-hidden border border-[#E2D5CD] flex items-center justify-center shrink-0">
                 <img
                   src={NUTRIDAWN_LOGO_URL}
                   alt="NutriDawn Logo"
                   className="w-full h-full object-cover scale-[1.26]"
                 />
               </span>
-              <span className="font-bold text-[#ae2818]">
+              <span className="font-bold text-[#D22701]">
                 {t(lang, 'footerCredit')}
               </span>
             </div>
-            <span className="text-[#8e706b] font-medium">
+            <span className="text-[#7C4A32] font-medium">
               WHO · IMA · ICMR–NIN Dietary Alignment
             </span>
           </div>
@@ -545,7 +545,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[#2d0b10] text-[#fff8f7] text-xs sm:text-sm font-medium shadow-lg"
+          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[#4E070C] text-[#FFF9F3] text-xs sm:text-sm font-medium shadow-lg"
         >
           {toast}
         </div>

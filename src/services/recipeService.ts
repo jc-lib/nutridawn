@@ -41,108 +41,133 @@ export function saveApiSettings(settings: ApiSettings): void {
   }
 }
 
-const AGE_MAP: Record<string, { label: string; nutrients: string; texture: string }> = {
-  kids: {
-    label: 'Kids (5-12 yrs)',
-    nutrients: 'Calcium, Iron, Brain-Healthy Fats & Complete Protein for steady growth and school focus',
-    texture: 'Kid-friendly, mild spices, bite-sized and inviting presentation',
-  },
-  teen: {
-    label: 'Teen (13-19 yrs)',
-    nutrients: 'High Protein, Iron, Zinc, Calcium & Complex Carbs for active growth spurts and stamina',
-    texture: 'Filling, energizing, easy to eat before school or classes',
-  },
-  young_adult: {
-    label: 'Young Adult (20-35 yrs)',
-    nutrients: 'Sustained-release Complex Carbs, Lean Protein, B-Vitamins & Magnesium for busy workdays',
-    texture: 'Quick-prep, portable or desk-friendly wholesome meals',
-  },
-  adult: {
-    label: 'Adult (36-59 yrs)',
-    nutrients: 'Soluble Dietary Fiber, Lean Protein, Potassium & Antioxidants for metabolic and heart wellness',
-    texture: 'Balanced glycemic load, moderate healthy fats',
-  },
-  senior: {
-    label: 'Senior (60+ yrs)',
-    nutrients: 'Soft-textured Easily Digestible Protein, Vitamin D, Calcium, Potassium & Gut-friendly Fiber',
-    texture: 'Soft, easy-to-chew, gentle on digestion, minimal oil',
-  },
-};
-
-const GENDER_MAP: Record<string, { label: string; focus: string }> = {
-  female: { label: 'Female', focus: 'Extra emphasis on Dietary Iron, Folate, Calcium & Vitamin B12' },
-  male: { label: 'Male', focus: 'Extra emphasis on Lean Protein, Zinc, Magnesium & Heart-Healthy Fiber' },
-  neutral: { label: 'Prefer not to say', focus: 'Balanced Micronutrients, Complete Plant/Animal Protein & Dietary Fiber' },
-};
-
-interface ConditionSpec {
+interface ConstraintSpec {
   label: string;
   standardRef: string;
   rule: string;
   exclusions: string[];
   forbiddenPatterns: RegExp[];
   maxCalories?: number;
+  minProteinGrams?: number;
+  requireWholeGrainOrSeed?: boolean;
 }
 
-const CONDITION_MAP: Record<string, ConditionSpec> = {
+const CONSTRAINT_MAP: Record<string, ConstraintSpec> = {
   none: {
-    label: 'Everyday Wellness',
-    standardRef: 'WHO & ICMR-NIN Balanced Morning Plate',
-    rule: 'Apply standard age- and gender-specific baseline nutrition with balanced macros and whole ingredients.',
+    label: 'Everyday Balanced Breakfast',
+    standardRef: 'WHO & ICMR-NIN Balanced Morning Plate Principle',
+    rule: 'Provide a practical, wholesome breakfast with balanced macros and everyday household ingredients.',
     exclusions: [],
     forbiddenPatterns: [],
   },
   diabetes: {
-    label: 'Gentle on Blood Sugar (Low-GI)',
-    standardRef: 'ADA / Glycemic Index Foundation (GI < 55) & ICMR-NIN',
-    rule: 'Strictly Low Glycemic Index (GI < 55), zero added sugars or refined flours, high soluble fiber paired with >= 10g protein or healthy fats.',
-    exclusions: ['refined sugar', 'white sugar', 'jaggery', 'gur', 'honey', 'white bread', 'maida', 'corn syrup', 'condensed milk'],
+    label: 'No Added Sugar & Low-GI Ingredients',
+    standardRef: 'Low Glycemic Index (GI < 55) Culinary Framework',
+    rule: 'Strictly Low-GI whole ingredients, zero added sugars, jaggery, honey, or refined flours (maida/white bread), paired with >= 10g protein and soluble fiber.',
+    exclusions: [
+      'refined sugar',
+      'white sugar',
+      'jaggery',
+      'gur',
+      'honey',
+      'white bread',
+      'maida',
+      'corn syrup',
+      'condensed milk',
+      'cornflakes',
+    ],
     forbiddenPatterns: [
       /\b(white\s+sugar|refined\s+sugar|cane\s+sugar|powdered\s+sugar|sugar\s+syrup|চিনি)\b/i,
       /\b(jaggery|gur|gud|honey|maple\s+syrup|corn\s+syrup|condensed\s+milk|গুড়|মধু)\b/i,
-      /\b(maida|all[- ]purpose\s+flour|refined\s+flour|white\s+bread|ময়দা|সাদা\s*পাউরুটি)\b/i,
+      /\b(maida|all[- ]purpose\s+flour|refined\s+flour|white\s+bread|cornflakes|ময়দা|সাদা\s*পাউরুটি)\b/i,
     ],
     maxCalories: 460,
+    minProteinGrams: 10,
   },
   hypertension: {
-    label: 'Heart & Blood Pressure Care (Low-Salt)',
-    standardRef: 'AHA / DASH Sodium Target (< 350-400 mg sodium per breakfast)',
-    rule: 'DASH-inspired low-sodium preparation (<= 1/4 tsp salt max), rich in potassium and magnesium.',
-    exclusions: ['pickles', 'achar', 'papad', 'processed cheese', 'salted butter', 'soy sauce', 'baking soda', 'msg'],
+    label: 'Low-Salt & Mild-Sodium Prep',
+    standardRef: 'DASH-Inspired Mild-Sodium Culinary Principle (<= 1/4 tsp salt)',
+    rule: 'Low-sodium home preparation (<= 1/4 tsp salt max) flavored with herbs, roasted cumin, and lemon instead of salty condiments or packaged snacks.',
+    exclusions: [
+      'pickles',
+      'achar',
+      'papad',
+      'processed cheese',
+      'salted butter',
+      'soy sauce',
+      'baking soda',
+      'msg',
+      'chanachur',
+      'bhujia',
+      'sev',
+      'salted peanuts',
+    ],
     forbiddenPatterns: [
       /\b(pickle|pickles|achar|papad|papadum|আচার|পাঁপড়)\b/i,
       /\b(processed\s+cheese|cheese\s+slice|salted\s+butter|soy\s+sauce|baking\s+soda|monosodium|msg|সয়া\s*সস)\b/i,
+      /\b(chanachur|bhujia|sev|salted\s+peanut|salted\s+nut|চানাচুর|ভুজিয়া)\b/i,
     ],
   },
   acidity: {
-    label: 'Light & Easy on Digestion',
-    standardRef: 'Alkaline-Leaning Non-Irritant Morning Meal Framework',
-    rule: 'Alkaline-leaning, soothing, non-greasy, easily digestible ingredients; avoid deep-frying and harsh chili/acid triggers.',
-    exclusions: ['deep-fried items', 'red chili powder', 'vinegar', 'heavy cream', 'raw onion', 'excess garlic'],
+    label: 'Light, Non-Greasy & Easy-to-Digest',
+    standardRef: 'Gentle Non-Irritant Morning Preparation Framework',
+    rule: 'Soothing, non-greasy, steamed/lightly sautéed or cold-soaked ingredients; strictly avoid deep-frying, fried flatbreads, and harsh red chili triggers.',
+    exclusions: [
+      'deep-fried items',
+      'luchi',
+      'puri',
+      'pakora',
+      'bhaji',
+      'red chili powder',
+      'dried red chili (shukno lonka)',
+      'vinegar',
+      'heavy cream',
+    ],
     forbiddenPatterns: [
-      /\b(red\s+chili\s+powder|red\s+chilli\s+powder|cayenne|vinegar|heavy\s+cream|deep[- ]fr(y|ied)|লঙ্কা\s*গুঁড়ো|ভিনেগার)\b/i,
+      /\b(red\s+chili\s+powder|red\s+chilli\s+powder|cayenne|dried\s+red\s+chil(i|li)|shukno\s+lonka|vinegar|heavy\s+cream|লঙ্কা\s*গুঁড়ো|শুকনো\s*লঙ্কা|ভিনেগার)\b/i,
+      /\b(deep[- ]fr(y|ied)|luchi|puri|kachori|kochuri|pakora|bhaji|লুচি|পুরি|কচুরি|পকোড়া)\b/i,
     ],
   },
   hormonal: {
-    label: 'Hormonal & Thyroid Balance',
-    standardRef: 'Anti-Inflammatory Whole-Food Selenium/Zinc/Omega-3 Guide',
-    rule: 'Anti-inflammatory whole foods rich in selenium, zinc, omega-3s, and high fiber; strictly avoid refined flour and sugary spreads.',
-    exclusions: ['refined flour (maida)', 'sugary spreads', 'deep-fried snacks', 'ultra-processed cereals'],
-    forbiddenPatterns: [
-      /\b(maida|refined\s+flour|chocolate\s+spread|nutella|cornflakes|deep[- ]fr(y|ied)|ময়দা)\b/i,
+    label: 'Whole-Grain, Seed & High-Fiber Focus',
+    standardRef: 'Whole-Grain, Omega-3 Seed & Dietary Fiber Culinary Framework',
+    rule: 'Feature unrefined whole grains, millets, pulses, or seeds (oats, daliya, chire, ragi, whole atta, sprouted moong, flaxseeds, chia, sesame, or almonds) and exclude refined white flour or sugary spreads.',
+    exclusions: [
+      'refined flour (maida)',
+      'white bread',
+      'chocolate spread',
+      'cornflakes',
+      'refined sugar',
+      'deep-fried snacks',
     ],
+    forbiddenPatterns: [
+      /\b(maida|refined\s+flour|white\s+bread|chocolate\s+spread|nutella|cornflakes|white\s+sugar|refined\s+sugar|deep[- ]fr(y|ied)|ময়দা|সাদা\s*পাউরুটি|চিনি)\b/i,
+    ],
+    requireWholeGrainOrSeed: true,
   },
   weight_energy: {
-    label: 'Weight & Steady Energy Balance',
-    standardRef: 'High-Satiety Moderate-Calorie Band (240-390 kcal)',
-    rule: 'High satiety-to-calorie ratio (260-380 kcal), high protein and soluble fiber, minimal added oils (<= 1 tsp).',
-    exclusions: ['heavy cream', 'deep frying', 'refined sugar', 'mayonnaise'],
+    label: 'Light Calorie & High-Satiety Portion',
+    standardRef: 'Moderate-Calorie High-Satiety Portion Band (<= 410 kcal, >= 10g protein)',
+    rule: 'High satiety-to-calorie portion (240-390 kcal, strictly <= 410 kcal) with >= 10g protein, high fiber, and minimal added fats (<= 1 tsp oil/ghee).',
+    exclusions: [
+      'heavy cream',
+      'malai',
+      'mayonnaise',
+      'refined sugar',
+      'deep frying',
+      'luchi',
+      'puri',
+    ],
     forbiddenPatterns: [
-      /\b(heavy\s+cream|mayonnaise|refined\s+sugar|white\s+sugar|deep[- ]fr(y|ied)|চিনি|মেয়োনিজ)\b/i,
+      /\b(heavy\s+cream|malai|mayonnaise|refined\s+sugar|white\s+sugar|deep[- ]fr(y|ied)|luchi|puri|চিনি|মেয়োনিজ|মালাই|লুচি)\b/i,
     ],
     maxCalories: 410,
+    minProteinGrams: 10,
   },
 };
+
+const WHOLE_GRAIN_OR_SEED_PATTERN =
+  /\b(oat|oats|daliya|dalia|broken\s+wheat|cracked\s+wheat|chira|chire|chirer|flattened\s+rice|poha|ragi|millet|jowar|bajra|quinoa|whole\s+wheat|atta|multigrain|brown\s+rice|sprout|moong|chana|sattu|lentil|dal|flax|flaxseed|chia|sesame|til|pumpkin\s+seed|sunflower\s+seed|almond|walnut|ওটস|ডালিয়া|চিঁড়ে|রাগি|আটা|অঙ্কুরিত|মুগ|ছোলা|ছাতু|তিসি|চিয়া|তিল|কাঠবাদাম)\b/i;
 
 const CUISINE_RULES: Record<string, { label: string; strictGuidance: string }> = {
   bengali: {
@@ -177,11 +202,13 @@ const DIET_LABELS: Record<string, string> = {
 const DIET_FORBIDDEN_PATTERNS: Record<string, RegExp[]> = {
   vegetarian: [/\b(chicken|mutton|fish|prawn|shrimp|egg|eggs|bacon|ham|মাংস|মাছ|ডিম|চিংড়ি)\b/i],
   eggetarian: [/\b(chicken|mutton|fish|prawn|shrimp|bacon|ham|মাংস|মাছ|চিংড়ি)\b/i],
-  vegan: [/\b(chicken|mutton|fish|prawn|egg|eggs|milk|curd|yogurt|dahi|doi|paneer|cheese|butter|ghee|honey|মাংস|মাছ|ডিম|দুধ|দই|পনির|ঘি|মাখন|মধু)\b/i],
+  vegan: [
+    /\b(chicken|mutton|fish|prawn|egg|eggs|milk|curd|yogurt|dahi|doi|paneer|cheese|butter|ghee|honey|মাংস|মাছ|ডিম|দুধ|দই|পনির|ঘি|মাখন|মধু)\b/i,
+  ],
   non_vegetarian: [],
 };
 
-// Deterministic 5-minute express slow-prep blockers (cannot genuinely be cooked from scratch in <= 5 mins)
+// Deterministic 5-minute express slow-prep blockers
 const EXPRESS_5MIN_SLOW_PATTERNS: RegExp[] = [
   /\b(moong\s+dal\s+chilla|besan\s+chilla|dal\s+cheela|rava\s+upma|suji\s+upma|semolina\s+upma|paratha|porota|khichdi|khichuri|idli|dosa|dhokla|stuffed|knead|ferment|soak\s+overnight|grind\s+batter|pressure\s+cook)\b/i,
 ];
@@ -225,34 +252,38 @@ export function validateMealPlan(
   recipes: RecipeOption[],
   profile: UserProfile
 ): { valid: boolean; violations: string[]; sanitized: RecipeOption[]; macroFixes: number } {
-  const cond = CONDITION_MAP[profile.healthCondition] || CONDITION_MAP.none;
+  const cond = CONSTRAINT_MAP[profile.healthCondition] || CONSTRAINT_MAP.none;
   const dietPatterns = DIET_FORBIDDEN_PATTERNS[profile.dietType] || [];
   const maxPrep = Number(profile.maxPrepMinutes);
   const violations: string[] = [];
   let macroFixes = 0;
 
   const sanitized = recipes.map((recipe) => {
-    const dishFullText = `${recipe.title} ${recipe.subtitle} ${recipe.categoryTag} ${recipe.steps.join(' ')}`;
+    const ingredientCorpus = recipe.ingredients
+      .map((ing) => `${ing.displayName} ${ing.englishSearchQuery}`)
+      .join(' ');
+    const dishFullText = `${recipe.title} ${recipe.subtitle} ${recipe.categoryTag} ${ingredientCorpus} ${recipe.steps.join(' ')}`;
 
+    // 1. Prep-time upper limit check
     if (maxPrep > 0 && recipe.prepMinutes > maxPrep) {
       violations.push(
         `"${recipe.title}" takes ${recipe.prepMinutes} mins (exceeds ${maxPrep} min limit)`
       );
     }
 
-    // Enforce realistic <= 5-minute express preparation (no soaking/grinding/stuffed flatbreads/rava upma)
+    // 2. Realistic <= 5-minute express preparation guardrail
     if (maxPrep === 5) {
       for (const slowRegex of EXPRESS_5MIN_SLOW_PATTERNS) {
         if (slowRegex.test(dishFullText)) {
           violations.push(
-            `"${recipe.title}" requires >5 min prep/cooking (${slowRegex.source}); use true <=5 min express dishes like sprouts chaat, sattu/fruit smoothie, doi-chira, paneer/egg toast, or instant oats`
+            `"${recipe.title}" requires >5 min prep/cooking; use true <=5 min express dishes like sprouts chaat, sattu/fruit smoothie, doi-chira, paneer/egg toast, or instant oats`
           );
           break;
         }
       }
     }
 
-    // Enforce authentic regional cuisine (block Continental salads in Bengali or Pan-Indian)
+    // 3. Regional cuisine purity guardrail (no Continental salads in Bengali or Pan-Indian)
     if (profile.cuisine === 'indian' || profile.cuisine === 'bengali') {
       for (const westRegex of NON_INDIAN_CONTINENTAL_SALAD_PATTERNS) {
         if (westRegex.test(dishFullText)) {
@@ -264,6 +295,7 @@ export function validateMealPlan(
       }
     }
 
+    // 4. Ingredient & cooking-method constraint guardrail
     for (const ing of recipe.ingredients) {
       const checkText = `${ing.displayName} ${ing.englishSearchQuery}`;
       for (const regex of [...cond.forbiddenPatterns, ...dietPatterns]) {
@@ -274,7 +306,33 @@ export function validateMealPlan(
         }
       }
     }
+    for (const regex of cond.forbiddenPatterns) {
+      if (regex.test(`${recipe.title} ${recipe.steps.join(' ')}`)) {
+        violations.push(
+          `"${recipe.title}" uses a restricted preparation item/method for ${cond.label}`
+        );
+        break;
+      }
+    }
 
+    // 5. Positive whole-grain / seed / pulse presence guardrail
+    if (
+      cond.requireWholeGrainOrSeed &&
+      !WHOLE_GRAIN_OR_SEED_PATTERN.test(`${recipe.title} ${ingredientCorpus}`)
+    ) {
+      violations.push(
+        `"${recipe.title}" lacks an explicit whole grain, pulse, or seed required for ${cond.label}`
+      );
+    }
+
+    // 6. Minimum protein satiety floor guardrail
+    if (cond.minProteinGrams && recipe.proteinGrams < cond.minProteinGrams) {
+      violations.push(
+        `"${recipe.title}" has ${recipe.proteinGrams}g protein (requires >= ${cond.minProteinGrams}g for ${cond.label})`
+      );
+    }
+
+    // 7. Macro math verification & auto-correction (>15% variance check)
     const calculatedKcal =
       recipe.proteinGrams * 4 + recipe.carbsGrams * 4 + recipe.fatGrams * 9;
     let finalCalories = recipe.calories;
@@ -287,6 +345,13 @@ export function validateMealPlan(
       finalCalories = Math.round(calculatedKcal);
       macroCorrected = true;
       macroFixes += 1;
+    }
+
+    // 8. Calorie ceiling guardrail (checked after macro math verification)
+    if (cond.maxCalories && finalCalories > cond.maxCalories) {
+      violations.push(
+        `"${recipe.title}" is ${finalCalories} kcal (exceeds ${cond.maxCalories} kcal cap for ${cond.label})`
+      );
     }
 
     return {
@@ -311,9 +376,7 @@ function buildPrompts(
   excludeTitles: string[],
   safetyFeedback?: string
 ) {
-  const age = AGE_MAP[profile.ageGroup] || AGE_MAP.adult;
-  const gender = GENDER_MAP[profile.gender] || GENDER_MAP.neutral;
-  const cond = CONDITION_MAP[profile.healthCondition] || CONDITION_MAP.none;
+  const cond = CONSTRAINT_MAP[profile.healthCondition] || CONSTRAINT_MAP.none;
   const cuisineSpec = CUISINE_RULES[profile.cuisine] || CUISINE_RULES.bengali;
   const dietLabel = DIET_LABELS[profile.dietType] || DIET_LABELS.vegetarian;
   const prep = Number(profile.maxPrepMinutes);
@@ -329,7 +392,7 @@ function buildPrompts(
       'STRICT 5-MINUTE EXPRESS RULE: Every dish MUST genuinely take <= 5 minutes start-to-plate with ZERO soaking, grinding, or multi-veggie sautéing. Actively include refreshing, ready-in-5-min dishes such as Sprouted Moong & Cucumber Chaat, Roasted Chana Sattu / Curd Smoothie, Doi-Chira with Banana & Flaxseeds, Mashed Paneer/Chhena Herb Toast, Instant Rolled Oats Bowl, or Quick Egg Bhurji/Poached Egg Toast (when diet permits). NEVER output moong dal chilla, rava/suji upma, paratha, idli, or dosa for 5 minutes.';
   } else if (prep === 0) {
     timingRule =
-      'WEEKEND / NO TIME BOUND (20-40 mins allowed): Include beloved traditional rolled, stuffed, or slow-cooked breakfast classics matching the cuisine while honoring all dietary care exclusions.';
+      'WEEKEND / NO TIME BOUND (20-40 mins allowed): Include beloved traditional rolled, stuffed, or slow-cooked breakfast classics matching the cuisine while honoring all user-supplied dietary constraints.';
   }
 
   const servingRule =
@@ -340,6 +403,16 @@ function buildPrompts(
       ? `STRICTLY FORBIDDEN INGREDIENTS (NEVER INCLUDE): ${cond.exclusions.join(', ')}.`
       : 'Use wholesome everyday household ingredients.';
 
+  const macroBoundRule = [
+    cond.maxCalories ? `Keep each serving <= ${cond.maxCalories} kcal.` : '',
+    cond.minProteinGrams ? `Include at least ${cond.minProteinGrams}g protein per serving.` : '',
+    cond.requireWholeGrainOrSeed
+      ? 'Explicitly include at least one whole grain, pulse, or seed (e.g., oats, daliya, chire, ragi, atta, sprouted moong, flaxseeds, chia, sesame, or almonds).'
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   const pantryNote = profile.pantryInput?.trim()
     ? `MANDATORY PANTRY INGREDIENT RULE: The user has entered "${profile.pantryInput.trim().slice(0, 220)}" on hand. You MUST creatively feature at least one of those pantry ingredients inside EVERY SINGLE ONE of the 3 generated recipes (all 3 options, not just 1).`
     : '';
@@ -349,27 +422,26 @@ function buildPrompts(
       ? `VARIETY RULE: Do NOT repeat these previously shown dish titles: ${excludeTitles.slice(0, 8).join('; ')}.`
       : '';
 
-  const systemPrompt = `You are NutriDawn's Clinical Culinary Architect. Generate exactly 3 distinct, imaginative, home-cookable breakfast recipes aligned with WHO, IMA, and ICMR-NIN dietary frameworks.
+  const systemPrompt = `You are NutriDawn's Personalised Breakfast Planning Assistant. Generate exactly 3 distinct, practical, home-cookable breakfast ideas tailored to the user's preferences and constraints, aligned with general WHO, IMA, and ICMR-NIN balanced breakfast principles.
 
-User Profile:
-- Life Stage: ${age.label} (${age.nutrients}; Texture: ${age.texture})
-- Nutritional Modifier: ${gender.label} (${gender.focus})
+User Preferences & Constraints:
 - Cuisine: ${cuisineSpec.label} — ${cuisineSpec.strictGuidance}
-- Diet: ${dietLabel}
-- Dietary Care Mode: ${cond.label} (${cond.standardRef}) — ${cond.rule}
+- Dietary Preference: ${dietLabel}
+- User-Supplied Dietary Constraint: ${cond.label} (${cond.standardRef}) — ${cond.rule}
 
 Rules:
 - ${timingRule}
 - ${servingRule}
 - ${exclusionsRule}
+${macroBoundRule ? `- ${macroBoundRule}` : ''}
 - ${langInstruction}
 ${pantryNote ? `- ${pantryNote}` : ''} ${excludeNote ? `- ${excludeNote}` : ''}
-${safetyFeedback ? `- CRITICAL SAFETY CORRECTION: ${safetyFeedback}` : ''}
+${safetyFeedback ? `- CRITICAL GUARDRAIL CORRECTION: ${safetyFeedback}` : ''}
 - Ensure calories accurately match (proteinGrams * 4) + (carbsGrams * 4) + (fatGrams * 9).
 - Return ONLY valid JSON matching:
-{"options":[{"id":"opt-1","categoryTag":"Bengali Heritage","title":"Dish Name","subtitle":"1-line summary with proper accompaniment","prepMinutes":5,"calories":290,"proteinGrams":14,"carbsGrams":34,"fatGrams":8,"glycemicTag":"Low-GI Balanced","healthRationale":"Why this fits","photoKeywords":"3 English keywords","ingredients":[{"quantity":"1/2 cup","displayName":"Sprouted moong","englishSearchQuery":"sprouted moong","aisle":"Produce & Sprouts"}],"pantrySwap":{"original":"White bread","replacement":"Multigrain toast","impactNote":"Higher fiber"},"steps":["Step 1","Step 2","Step 3","Step 4: Plate neatly and serve with accompaniment"]}]}`;
+{"options":[{"id":"opt-1","categoryTag":"Bengali Heritage","title":"Dish Name","subtitle":"1-line summary with proper accompaniment","prepMinutes":5,"calories":290,"proteinGrams":14,"carbsGrams":34,"fatGrams":8,"glycemicTag":"Low-GI Balanced","healthRationale":"Why this fits the user's preferences and constraints","photoKeywords":"3 English keywords","ingredients":[{"quantity":"1/2 cup","displayName":"Sprouted moong","englishSearchQuery":"sprouted moong","aisle":"Produce & Sprouts"}],"pantrySwap":{"original":"White bread","replacement":"Multigrain toast","impactNote":"Higher fiber"},"steps":["Step 1","Step 2","Step 3","Step 4: Plate neatly and serve with accompaniment"]}]}`;
 
-  const userPrompt = `Generate 3 creative, authentic, properly served, time-accurate ${cuisineSpec.label} (${dietLabel}) breakfast options in strict JSON for ${age.label} (${cond.label})${
+  const userPrompt = `Generate 3 creative, authentic, properly served, time-accurate ${cuisineSpec.label} (${dietLabel}) breakfast options in strict JSON matching the user-supplied constraint "${cond.label}"${
     profile.pantryInput?.trim() ? ` featuring ${profile.pantryInput.trim()} in all 3 dishes` : ''
   }.`;
   return { systemPrompt, userPrompt };
@@ -400,7 +472,7 @@ function normalizeOptions(rawParsed: unknown): RecipeOption[] {
       fatGrams: Math.max(1, Math.round(Number(opt.fatGrams) || 8)),
       glycemicTag: String(opt.glycemicTag || 'Balanced Energy'),
       healthRationale: String(
-        opt.healthRationale || 'Formulated for balanced morning energy and micronutrient coverage.'
+        opt.healthRationale || 'Tailored to your morning preferences and dietary constraints.'
       ),
       photoKeywords: String(opt.photoKeywords || opt.title || 'healthy breakfast'),
       ingredients: ingredientsRaw.map((ing) => {
@@ -462,7 +534,9 @@ async function callSelectedProvider(
     if (settings.mode === 'gemini_byok') {
       const apiKey = settings.geminiKey.trim();
       if (!apiKey) {
-        throw new Error('Please enter your Google Gemini API key in API Settings (Key icon) or switch to Free Built-In Proxy.');
+        throw new Error(
+          'Please enter your Google Gemini API key in AI Engine Settings (Key icon) or switch to Free Built-In Proxy.'
+        );
       }
       const res = await fetch(
         `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){DEFAULT_GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -496,7 +570,9 @@ async function callSelectedProvider(
     if (settings.mode === 'groq_byok') {
       const apiKey = settings.groqKey.trim();
       if (!apiKey) {
-        throw new Error('Please enter your Groq API key in API Settings (Key icon) or switch to Free Built-In Proxy.');
+        throw new Error(
+          'Please enter your Groq API key in AI Engine Settings (Key icon) or switch to Free Built-In Proxy.'
+        );
       }
       const res = await fetch('[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)', {
         method: 'POST',

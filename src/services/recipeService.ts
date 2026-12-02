@@ -169,28 +169,43 @@ const CONSTRAINT_MAP: Record<string, ConstraintSpec> = {
 const WHOLE_GRAIN_OR_SEED_PATTERN =
   /\b(oat|oats|daliya|dalia|broken\s+wheat|cracked\s+wheat|chira|chire|chirer|flattened\s+rice|poha|ragi|millet|jowar|bajra|quinoa|whole\s+wheat|atta|multigrain|brown\s+rice|sprout|moong|chana|sattu|lentil|dal|flax|flaxseed|chia|sesame|til|pumpkin\s+seed|sunflower\s+seed|almond|walnut|ওটস|ডালিয়া|চিঁড়ে|রাগি|আটা|অঙ্কুরিত|মুগ|ছোলা|ছাতু|তিসি|চিয়া|তিল|কাঠবাদাম)\b/i;
 
-const CUISINE_RULES: Record<string, { label: string; strictGuidance: string }> = {
-  bengali: {
-    label: 'Bengali Home-Style',
-    strictGuidance:
-      'ALL 3 DISHES MUST BE AUTHENTIC BENGALI HOME-STYLE BREAKFASTS (e.g., doi-chire with seasonal fruit & flaxseeds, roasted chhatur sharbat/smoothie with cucumber, sprouted moong-chana makha, muri-ghugni, suji-upma, atta ruti with shobji-torkari, dimer mamlet, Bengali pora/gola ruti). NEVER return Continental salads, Greek salads, avocado toast, smoothie bowls, or South Indian idli/dosa.',
-  },
-  indian: {
-    label: 'Pan-Indian Quick',
-    strictGuidance:
-      'ALL 3 DISHES MUST BE AUTHENTIC REGIONAL INDIAN BREAKFASTS (e.g., sprouted moong chaat, spiced buttermilk/sattu smoothie, masala poha, vegetable upma, moong dal chilla, besan cheela, dhokla, idli, stuffed paratha). NEVER return Western/Continental salads (such as Greek salad, Caesar salad, quinoa salad, garden green salad, avocado toast, or chia pudding).',
-  },
-  continental: {
-    label: 'Continental Light',
-    strictGuidance:
-      'ALL 3 DISHES MUST BE CONTINENTAL LIGHT BREAKFASTS (e.g., warm rolled oats porridge, multigrain toast with mashed paneer/avocado or poached egg, vegetable frittata, fruit-nut smoothie, yogurt parfait).',
-  },
-  mix: {
+function getCuisineGuidance(cuisine: string, maxPrep: number): { label: string; strictGuidance: string } {
+  const is5Min = maxPrep === 5;
+
+  if (cuisine === 'bengali') {
+    return {
+      label: 'Bengali Home-Style',
+      strictGuidance: is5Min
+        ? 'ALL 3 DISHES MUST BE AUTHENTIC 5-MINUTE NO-BOIL / NO-KNEAD BENGALI HOME-STYLE BREAKFASTS (such as: Doi-Chire with Banana & Flaxseeds, Roasted Chhatur Sharbat/Smoothie with Cucumber & Roasted Cumin, Sprouted Moong-Chana Makha with Lemon & Ginger, Mashed Chhena & Herb Multigrain Toast, Jhalmuri with Sprouts & Roasted Peanuts, or 5-Min Pan Dimer Bhurji/Mamlet on Toast). NEVER output ghugni, roti/ruti, boiled eggs, fish, prawns, luchi, or khichuri.'
+        : 'ALL 3 DISHES MUST BE AUTHENTIC BENGALI HOME-STYLE BREAKFASTS (e.g., doi-chire with seasonal fruit & flaxseeds, roasted chhatur sharbat/smoothie, sprouted moong-chana makha, muri-ghugni, suji-upma, atta ruti with shobji-torkari, dimer mamlet, Bengali gola ruti). NEVER return Continental salads, Greek salads, avocado toast, smoothie bowls, or South Indian idli/dosa.',
+    };
+  }
+
+  if (cuisine === 'indian') {
+    return {
+      label: 'Pan-Indian Quick',
+      strictGuidance: is5Min
+        ? 'ALL 3 DISHES MUST BE AUTHENTIC 5-MINUTE NO-BOIL / NO-KNEAD REGIONAL INDIAN EXPRESS BREAKFASTS (such as: Sprouted Moong & Cucumber Chaat, Roasted Chana Sattu / Spiced Buttermilk Smoothie, Dahi-Poha Bowl with Pomegranate, Instant Rolled Oats & Curd Bowl, Grated Paneer & Mint Multigrain Sandwich/Toast, or 5-Min Egg Bhurji Toast). NEVER output moong dal chilla, rava upma, paratha, roti, idli, dosa, boiled eggs, fish, or prawns.'
+        : 'ALL 3 DISHES MUST BE AUTHENTIC REGIONAL INDIAN BREAKFASTS (e.g., sprouted moong chaat, spiced buttermilk/sattu smoothie, masala poha, vegetable upma, moong dal chilla, besan cheela, dhokla, idli, stuffed paratha). NEVER return Western/Continental salads (such as Greek salad, Caesar salad, quinoa salad, garden green salad, avocado toast, or chia pudding).',
+    };
+  }
+
+  if (cuisine === 'continental') {
+    return {
+      label: 'Continental Light',
+      strictGuidance: is5Min
+        ? 'ALL 3 DISHES MUST BE 5-MINUTE EXPRESS CONTINENTAL LIGHT BREAKFASTS (such as: Instant Rolled Oats & Berry Bowl, Mashed Paneer/Avocado & Herb Multigrain Toast, Banana-Peanut/Almond Smoothie, Greek Yogurt & Seed Parfait, or 5-Min Soft Scrambled Egg Toast). NEVER output baked frittata, boiled eggs, or slow-cooked dishes.'
+        : 'ALL 3 DISHES MUST BE CONTINENTAL LIGHT BREAKFASTS (e.g., warm rolled oats porridge, multigrain toast with mashed paneer/avocado or poached egg, vegetable frittata, fruit-nut smoothie, yogurt parfait).',
+    };
+  }
+
+  return {
     label: 'Any / Chef Mix (blend of Bengali, Indian & Continental)',
-    strictGuidance:
-      'Provide 1 Bengali Home-Style dish, 1 Pan-Indian dish, and 1 Continental Light dish.',
-  },
-};
+    strictGuidance: is5Min
+      ? 'Provide 1 authentic 5-min Bengali dish (e.g., Doi-Chire or Chhatu Drink), 1 authentic 5-min Pan-Indian dish (e.g., Sprouts Chaat or Paneer Toast), and 1 authentic 5-min Continental dish (e.g., Instant Oats or Smoothie Bowl) — zero boiling, kneading, or slow cooking.'
+      : 'Provide 1 Bengali Home-Style dish, 1 Pan-Indian dish, and 1 Continental Light dish.',
+  };
+}
 
 const DIET_LABELS: Record<string, string> = {
   vegetarian: 'Vegetarian (no meat, fish, or eggs)',
@@ -208,9 +223,13 @@ const DIET_FORBIDDEN_PATTERNS: Record<string, RegExp[]> = {
   non_vegetarian: [],
 };
 
-// Deterministic 5-minute express slow-prep blockers
+// Strict 5-minute express slow-prep blockers: blocks anything requiring boiling water/eggs, kneading/rolling roti, cooking legumes/ghugni, or cooking raw meat/fish/prawns
 const EXPRESS_5MIN_SLOW_PATTERNS: RegExp[] = [
-  /\b(moong\s+dal\s+chilla|besan\s+chilla|dal\s+cheela|rava\s+upma|suji\s+upma|semolina\s+upma|paratha|porota|khichdi|khichuri|idli|dosa|dhokla|stuffed|knead|ferment|soak\s+overnight|grind\s+batter|pressure\s+cook)\b/i,
+  /\b(roti|ruti|paratha|porota|luchi|puri|kachori|kochuri|রুটি|পরোটা|লুচি)\b/i,
+  /\b(boiled\s+egg|soft[- ]boiled|hard[- ]boiled|poached\s+egg|সেদ্ধ\s*ডিম)\b/i,
+  /\b(ghugni|chana\s+masala|rajma|chole|khichdi|khichuri|daliya|ঘুগনি|খিচুড়ি|ডালিয়া)\b/i,
+  /\b(prawn|shrimp|fish|hilsa|ilish|rohu|katla|macher|chicken|mutton|চিংড়ি|মাছ|ইলিশ|চিকেন|মাংস)\b/i,
+  /\b(moong\s+dal\s+chilla|besan\s+chilla|dal\s+cheela|rava\s+upma|suji\s+upma|semolina\s+upma|idli|dosa|dhokla|stuffed|knead|ferment|soak\s+overnight|grind\s+batter|pressure\s+cook|simmer\s+for\s+1\d)\b/i,
 ];
 
 // Deterministic blockers so Pan-Indian & Bengali never return Continental salads/bowls
@@ -271,12 +290,12 @@ export function validateMealPlan(
       );
     }
 
-    // 2. Realistic <= 5-minute express preparation guardrail
+    // 2. Realistic <= 5-minute express preparation guardrail (no boiled eggs, ruti/roti, ghugni, fish/prawns, chilla, upma)
     if (maxPrep === 5) {
       for (const slowRegex of EXPRESS_5MIN_SLOW_PATTERNS) {
         if (slowRegex.test(dishFullText)) {
           violations.push(
-            `"${recipe.title}" requires >5 min prep/cooking; use true <=5 min express dishes like sprouts chaat, sattu/fruit smoothie, doi-chira, paneer/egg toast, or instant oats`
+            `"${recipe.title}" cannot realistically be made from scratch in 5 minutes (contains slow-cook item/step); use true <=5 min no-boil/no-knead assembly like doi-chira, sattu/fruit smoothie, sprouts chaat, paneer/chhena toast, instant oats, or 5-min pan egg bhurji`
           );
           break;
         }
@@ -377,9 +396,9 @@ function buildPrompts(
   safetyFeedback?: string
 ) {
   const cond = CONSTRAINT_MAP[profile.healthCondition] || CONSTRAINT_MAP.none;
-  const cuisineSpec = CUISINE_RULES[profile.cuisine] || CUISINE_RULES.bengali;
-  const dietLabel = DIET_LABELS[profile.dietType] || DIET_LABELS.vegetarian;
   const prep = Number(profile.maxPrepMinutes);
+  const cuisineSpec = getCuisineGuidance(profile.cuisine, prep);
+  const dietLabel = DIET_LABELS[profile.dietType] || DIET_LABELS.vegetarian;
 
   const langInstruction =
     lang === 'bn'
@@ -389,14 +408,14 @@ function buildPrompts(
   let timingRule = `Every recipe MUST realistically cook from scratch in <= ${prep || 15} minutes.`;
   if (prep === 5) {
     timingRule =
-      'STRICT 5-MINUTE EXPRESS RULE: Every dish MUST genuinely take <= 5 minutes start-to-plate with ZERO soaking, grinding, or multi-veggie sautéing. Actively include refreshing, ready-in-5-min dishes such as Sprouted Moong & Cucumber Chaat, Roasted Chana Sattu / Curd Smoothie, Doi-Chira with Banana & Flaxseeds, Mashed Paneer/Chhena Herb Toast, Instant Rolled Oats Bowl, or Quick Egg Bhurji/Poached Egg Toast (when diet permits). NEVER output moong dal chilla, rava/suji upma, paratha, idli, or dosa for 5 minutes.';
+      'STRICT 5-MINUTE EXPRESS RULE: Every dish MUST genuinely take <= 5 minutes start-to-plate from raw kitchen staples with ZERO boiling water/eggs, ZERO kneading/rolling roti/ruti, ZERO cooking legumes/ghugni, and ZERO cooking raw fish/prawns/meat. Only use instant no-cook assembly or quick 3-minute single-pan sauté/toast (such as Doi-Chira with Fruit & Seeds, Roasted Chana Sattu / Curd Smoothie, Sprouted Moong & Cucumber Chaat, Mashed Paneer/Chhena Herb Toast, Instant Rolled Oats Bowl, or 4-Minute Pan Egg Bhurji/Omelette Toast when diet permits).';
   } else if (prep === 0) {
     timingRule =
       'WEEKEND / NO TIME BOUND (20-40 mins allowed): Include beloved traditional rolled, stuffed, or slow-cooked breakfast classics matching the cuisine while honoring all user-supplied dietary constraints.';
   }
 
   const servingRule =
-    'PROPER SERVING & ACCOMPANIMENT RULE: Every dish must be presented and served as a complete, proper breakfast plate with its authentic accompaniment/garnish (e.g., roasted cumin curd/doi, fresh coriander-mint chutney, lemon wedge, sliced cucumber/tomato, or warm ginger-tulsi tea pairing) clearly stated in the subtitle and final serving step.';
+    'PROPER SERVING & ACCOMPANIMENT RULE: Every dish must be presented and served as a complete, proper breakfast plate with a quick, realistic accompaniment/garnish (e.g., roasted cumin curd/doi, sliced cucumber & tomato, lemon wedge, roasted peanuts, or warm ginger-tulsi tea pairing) clearly stated in the subtitle and final serving step.';
 
   const exclusionsRule =
     cond.exclusions.length > 0
@@ -441,7 +460,7 @@ ${safetyFeedback ? `- CRITICAL GUARDRAIL CORRECTION: ${safetyFeedback}` : ''}
 - Return ONLY valid JSON matching:
 {"options":[{"id":"opt-1","categoryTag":"Bengali Heritage","title":"Dish Name","subtitle":"1-line summary with proper accompaniment","prepMinutes":5,"calories":290,"proteinGrams":14,"carbsGrams":34,"fatGrams":8,"glycemicTag":"Low-GI Balanced","healthRationale":"Why this fits the user's preferences and constraints","photoKeywords":"3 English keywords","ingredients":[{"quantity":"1/2 cup","displayName":"Sprouted moong","englishSearchQuery":"sprouted moong","aisle":"Produce & Sprouts"}],"pantrySwap":{"original":"White bread","replacement":"Multigrain toast","impactNote":"Higher fiber"},"steps":["Step 1","Step 2","Step 3","Step 4: Plate neatly and serve with accompaniment"]}]}`;
 
-  const userPrompt = `Generate 3 creative, authentic, properly served, time-accurate ${cuisineSpec.label} (${dietLabel}) breakfast options in strict JSON matching the user-supplied constraint "${cond.label}"${
+  const userPrompt = `Generate 3 creative, authentic, properly served, strictly time-accurate ${cuisineSpec.label} (${dietLabel}) breakfast options in strict JSON matching the user-supplied constraint "${cond.label}"${
     profile.pantryInput?.trim() ? ` featuring ${profile.pantryInput.trim()} in all 3 dishes` : ''
   }.`;
   return { systemPrompt, userPrompt };

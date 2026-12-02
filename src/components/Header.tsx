@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Key, Menu, X } from 'lucide-react';
 import type { Language } from '../types/nutridawn';
 import { NUTRIDAWN_LOGO_URL } from '../data/config';
 import { t } from '../data/i18n';
@@ -10,10 +10,12 @@ interface HeaderProps {
   hasOptions: boolean;
   savedCount: number;
   basketCount: number;
+  apiBadgeLabel: string;
   onNavigateSection: (section: 'planner' | 'ideas') => void;
   onOpenSaved: () => void;
   onOpenBasket: () => void;
   onOpenMethodology: () => void;
+  onOpenApiSettings: () => void;
 }
 
 export function Header({
@@ -22,10 +24,12 @@ export function Header({
   hasOptions,
   savedCount,
   basketCount,
+  apiBadgeLabel,
   onNavigateSection,
   onOpenSaved,
   onOpenBasket,
   onOpenMethodology,
+  onOpenApiSettings,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -37,7 +41,7 @@ export function Header({
   return (
     <header className="sticky top-0 z-30 nd-sunrise-header">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[86px] sm:min-h-[100px] py-2.5 flex items-center justify-between gap-4 lg:gap-8">
-        {/* Zone 1: Filled circular logo + brand title + bright yellow tagline */}
+        {/* Zone 1: Filled circular logo + brand title + sunshine yellow tagline */}
         <a
           href="#top"
           onClick={(e) => {
@@ -116,36 +120,57 @@ export function Header({
           </button>
         </nav>
 
-        {/* Zone 3: EN / অ Toggle + Mobile Menu Button */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div
-            role="group"
-            aria-label="Language switcher"
-            className="inline-flex items-center p-1 rounded-full bg-white/18 border border-[#ffdad4]/60 shrink-0"
-          >
-            <button
-              type="button"
-              onClick={() => onSelectLanguage('en')}
-              aria-pressed={lang === 'en'}
-              className={`px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                lang === 'en'
-                  ? 'bg-white text-[#ae2818] shadow-xs'
-                  : 'text-white hover:bg-white/15'
-              }`}
+        {/* Zone 3: Stacked EN / অ Toggle + Key Icon directly underneath + Mobile Menu Button */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-col items-end gap-1.5">
+            <div
+              role="group"
+              aria-label="Language switcher"
+              className="inline-flex items-center p-1 rounded-full bg-white/18 border border-[#ffdad4]/60 shrink-0"
             >
-              EN
-            </button>
+              <button
+                type="button"
+                onClick={() => onSelectLanguage('en')}
+                aria-pressed={lang === 'en'}
+                className={`px-2.5 sm:px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  lang === 'en'
+                    ? 'bg-white text-[#ae2818] shadow-xs'
+                    : 'text-white hover:bg-white/15'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelectLanguage('bn')}
+                aria-pressed={lang === 'bn'}
+                className={`px-2.5 sm:px-3.5 py-1 rounded-full text-sm sm:text-base font-bold leading-none transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  lang === 'bn'
+                    ? 'bg-white text-[#ae2818] shadow-xs'
+                    : 'text-white hover:bg-white/15'
+                }`}
+              >
+                অ
+              </button>
+            </div>
+
             <button
               type="button"
-              onClick={() => onSelectLanguage('bn')}
-              aria-pressed={lang === 'bn'}
-              className={`px-2.5 sm:px-3.5 py-1.5 rounded-full text-sm sm:text-base font-bold leading-none transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              onClick={onOpenApiSettings}
+              title={
                 lang === 'bn'
-                  ? 'bg-white text-[#ae2818] shadow-xs'
-                  : 'text-white hover:bg-white/15'
-              }`}
+                  ? 'API কী ও AI ইঞ্জিন পরিবর্তন করুন'
+                  : 'Configure AI Engine & API Key'
+              }
+              aria-label={
+                lang === 'bn'
+                  ? 'API কী ও AI ইঞ্জিন পরিবর্তন করুন'
+                  : 'Configure AI Engine & API Key'
+              }
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FEF08A] border border-[#FDE047] text-[11px] font-bold text-[#713F12] hover:bg-[#FDE047] shadow-2xs transition-colors whitespace-nowrap cursor-pointer"
             >
-              অ
+              <Key className="w-3 h-3 text-[#713F12] shrink-0" />
+              <span>{apiBadgeLabel}</span>
             </button>
           </div>
 

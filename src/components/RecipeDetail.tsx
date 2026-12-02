@@ -158,7 +158,7 @@ export function RecipeDetail({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#ffe9e9] border border-[#e2bfb8] text-sm font-semibold text-[#ae2818] hover:bg-[#ffe1e2] hover:border-[#ae2818] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#FDE4CE]/75 border border-[#E2D5CD] text-sm font-semibold text-[#D22701] hover:bg-[#FDE4CE] hover:border-[#FF670E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t(lang, 'backToOptionsBtn')}</span>
@@ -170,8 +170,8 @@ export function RecipeDetail({
             onClick={() => onToggleSave(recipe)}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               isSaved
-                ? 'bg-[#ffdad4] border-[#ae2818] text-[#ae2818]'
-                : 'bg-white border-[#e2bfb8] text-[#2d0b10] hover:border-[#ae2818] hover:text-[#ae2818]'
+                ? 'bg-[#FDE4CE] border-[#D22701] text-[#D22701]'
+                : 'bg-white border-[#E2D5CD] text-[#4E070C] hover:border-[#FF670E] hover:text-[#D22701]'
             }`}
           >
             <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
@@ -181,7 +181,7 @@ export function RecipeDetail({
           <button
             type="button"
             onClick={onOpenShareCard}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-[#e2bfb8] text-sm font-semibold text-[#2d0b10] hover:border-[#ae2818] hover:text-[#ae2818] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-[#E2D5CD] text-sm font-semibold text-[#4E070C] hover:border-[#FF670E] hover:text-[#D22701] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ImageIcon className="w-4 h-4" />
             <span>{t(lang, 'shareCardBtn')}</span>
@@ -199,9 +199,9 @@ export function RecipeDetail({
       </div>
 
       {/* Hero Split for Recipe Detail */}
-      <div className="bg-white border border-[#e2bfb8] rounded-2xl overflow-hidden mb-8 shadow-xs">
+      <div className="bg-white border border-[#E2D5CD] rounded-2xl overflow-hidden mb-8 shadow-xs">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-5 bg-[#ffe9e9] min-h-[260px]">
+          <div className="lg:col-span-5 bg-[#FDE4CE] min-h-[260px]">
             {!imgError ? (
               <img
                 src={dishImg}
@@ -212,7 +212,7 @@ export function RecipeDetail({
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center p-8 text-center">
-                <span className="font-editorial text-2xl text-[#2d0b10]">
+                <span className="font-editorial text-2xl text-[#4E070C]">
                   {recipe.title}
                 </span>
               </div>
@@ -221,32 +221,32 @@ export function RecipeDetail({
 
           <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-[#8e706b]">
-                <span className="text-[#ae2818]">{recipe.categoryTag}</span>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-[#7C4A32]">
+                <span className="text-[#D22701]">{recipe.categoryTag}</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums text-[#4f3733]">
+                <span className="font-mono tabular-nums text-[#4A2511]">
                   {recipe.prepMinutes} {t(lang, 'minsUnit')}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span className="text-[#a33948]">{recipe.glycemicTag}</span>
+                <span className="text-[#D99000]">{recipe.glycemicTag}</span>
               </div>
 
-              <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#2d0b10] leading-tight">
+              <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#4E070C] leading-tight">
                 {recipe.title}
               </h1>
 
-              <p className="text-base text-[#4f3733] leading-relaxed">
+              <p className="text-base text-[#4A2511] leading-relaxed">
                 {recipe.subtitle}
               </p>
             </div>
 
             {/* Servings Scaler + Macro Strip */}
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#ffe1e2]">
-                <span className="text-xs font-semibold text-[#8e706b]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E2D5CD]">
+                <span className="text-xs font-semibold text-[#7C4A32]">
                   {t(lang, 'servingsLabel')}
                 </span>
-                <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#fff0f0] border border-[#e2bfb8]">
+                <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#FFF3E8] border border-[#E2D5CD]">
                   {[1, 2, 3, 4].map((n) => (
                     <button
                       key={n}
@@ -254,8 +254,8 @@ export function RecipeDetail({
                       onClick={() => onChangeServings(n)}
                       className={`px-3 py-1 rounded-md text-xs font-mono tabular-nums font-bold transition-colors cursor-pointer ${
                         servings === n
-                          ? 'bg-[#ae2818] text-white'
-                          : 'text-[#4f3733] hover:text-[#2d0b10]'
+                          ? 'bg-[#D22701] text-white'
+                          : 'text-[#4A2511] hover:text-[#4E070C]'
                       }`}
                     >
                       {n}×
@@ -265,35 +265,35 @@ export function RecipeDetail({
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                <div className="p-3.5 rounded-xl bg-[#fff0f0] border border-[#e2bfb8]/70">
-                  <span className="block text-xs text-[#8e706b]">
+                <div className="p-3.5 rounded-xl bg-[#FFF3E8] border border-[#E2D5CD]">
+                  <span className="block text-xs text-[#7C4A32]">
                     {t(lang, 'caloriesUnit')}
                   </span>
-                  <span className="block font-mono tabular-nums text-xl font-bold text-[#2d0b10] mt-0.5">
+                  <span className="block font-mono tabular-nums text-xl font-bold text-[#4E070C] mt-0.5">
                     {recipe.calories}
                   </span>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#fff0f0] border border-[#e2bfb8]/70">
-                  <span className="block text-xs text-[#8e706b]">
+                <div className="p-3.5 rounded-xl bg-[#FFF3E8] border border-[#E2D5CD]">
+                  <span className="block text-xs text-[#7C4A32]">
                     {t(lang, 'proteinLabel')}
                   </span>
-                  <span className="block font-mono tabular-nums text-xl font-bold text-[#ae2818] mt-0.5">
+                  <span className="block font-mono tabular-nums text-xl font-bold text-[#D22701] mt-0.5">
                     {recipe.proteinGrams}g
                   </span>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#fff0f0] border border-[#e2bfb8]/70">
-                  <span className="block text-xs text-[#8e706b]">
+                <div className="p-3.5 rounded-xl bg-[#FFF3E8] border border-[#E2D5CD]">
+                  <span className="block text-xs text-[#7C4A32]">
                     {t(lang, 'carbsLabel')}
                   </span>
-                  <span className="block font-mono tabular-nums text-xl font-bold text-[#2d0b10] mt-0.5">
+                  <span className="block font-mono tabular-nums text-xl font-bold text-[#4E070C] mt-0.5">
                     {recipe.carbsGrams}g
                   </span>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#fff0f0] border border-[#e2bfb8]/70">
-                  <span className="block text-xs text-[#8e706b]">
+                <div className="p-3.5 rounded-xl bg-[#FFF3E8] border border-[#E2D5CD]">
+                  <span className="block text-xs text-[#7C4A32]">
                     {t(lang, 'fatLabel')}
                   </span>
-                  <span className="block font-mono tabular-nums text-xl font-bold text-[#2d0b10] mt-0.5">
+                  <span className="block font-mono tabular-nums text-xl font-bold text-[#4E070C] mt-0.5">
                     {recipe.fatGrams}g
                   </span>
                 </div>
@@ -305,30 +305,30 @@ export function RecipeDetail({
 
       {/* Rationale + Smart Pantry Swap */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <div className="bg-white border border-[#e2bfb8] rounded-2xl p-6 space-y-2 shadow-xs">
-          <h2 className="font-editorial text-xl font-semibold text-[#ae2818]">
+        <div className="bg-white border border-[#E2D5CD] rounded-2xl p-6 space-y-2 shadow-xs">
+          <h2 className="font-editorial text-xl font-semibold text-[#D22701]">
             {t(lang, 'whyFitsTitle')}
           </h2>
-          <p className="text-sm sm:text-base text-[#4f3733] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#4A2511] leading-relaxed">
             {recipe.healthRationale}
           </p>
         </div>
 
-        <div className="bg-white border border-[#e2bfb8] rounded-2xl p-6 space-y-2 shadow-xs">
-          <h2 className="font-editorial text-xl font-semibold text-[#a33948]">
+        <div className="bg-white border border-[#E2D5CD] rounded-2xl p-6 space-y-2 shadow-xs">
+          <h2 className="font-editorial text-xl font-semibold text-[#D99000]">
             {t(lang, 'pantrySwapTitle')}
           </h2>
-          <p className="text-sm text-[#4f3733] leading-relaxed">
-            <span className="text-[#8e706b]">{t(lang, 'swapInsteadOf')} </span>
-            <span className="line-through text-[#8e706b]">
+          <p className="text-sm text-[#4A2511] leading-relaxed">
+            <span className="text-[#7C4A32]">{t(lang, 'swapInsteadOf')} </span>
+            <span className="line-through text-[#7C4A32]">
               {recipe.pantrySwap.original}
             </span>
-            <span className="text-[#8e706b]"> · {t(lang, 'swapUse')} </span>
-            <strong className="font-semibold text-[#2d0b10]">
+            <span className="text-[#7C4A32]"> · {t(lang, 'swapUse')} </span>
+            <strong className="font-semibold text-[#4E070C]">
               {recipe.pantrySwap.replacement}
             </strong>
           </p>
-          <p className="text-sm text-[#4f3733] leading-relaxed">
+          <p className="text-sm text-[#4A2511] leading-relaxed">
             {recipe.pantrySwap.impactNote}
           </p>
         </div>
@@ -337,12 +337,12 @@ export function RecipeDetail({
       {/* Main Two-Column Cooking Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Clean Aisle-Grouped Ingredients & Basket Selection */}
-        <div className="lg:col-span-5 bg-white border border-[#e2bfb8] rounded-2xl p-6 space-y-6 shadow-xs">
+        <div className="lg:col-span-5 bg-white border border-[#E2D5CD] rounded-2xl p-6 space-y-6 shadow-xs">
           <div className="space-y-1.5">
-            <h2 className="font-editorial text-2xl font-semibold text-[#2d0b10]">
+            <h2 className="font-editorial text-2xl font-semibold text-[#4E070C]">
               {t(lang, 'ingredientsTitle')}
             </h2>
-            <p className="text-xs sm:text-sm text-[#4f3733] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#4A2511] leading-relaxed">
               {lang === 'bn'
                 ? 'ঘরে থাকা উপকরণে টিক দিন। না থাকা উপকরণগুলো ঝুড়িতে যোগ করুন এবং ঝুড়ি থেকে আপনার পছন্দের অ্যাপে অর্ডার করুন।'
                 : 'Check items already in your pantry, add missing items to your Morning Basket, and order all essentials together from the Basket.'}
@@ -352,7 +352,7 @@ export function RecipeDetail({
           <div className="space-y-6">
             {aisleGroups.map(([aisle, items]) => (
               <div key={aisle} className="space-y-2">
-                <h3 className="text-xs font-bold text-[#ae2818] pb-1.5 border-b border-[#ffe1e2]">
+                <h3 className="text-xs font-bold text-[#D22701] pb-1.5 border-b border-[#E2D5CD]">
                   {aisle}
                 </h3>
                 <ul className="space-y-2">
@@ -364,8 +364,8 @@ export function RecipeDetail({
                         key={item.index}
                         className={`px-3 py-2.5 rounded-xl border transition-colors ${
                           hasAtHome
-                            ? 'bg-[#f4fbf6] border-[#bbf7d0] opacity-85'
-                            : 'bg-[#fff0f0] border-[#e2bfb8]/65'
+                            ? 'bg-[#AAD15F]/25 border-[#AAD15F] opacity-90'
+                            : 'bg-[#FFF3E8] border-[#E2D5CD]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-3">
@@ -374,16 +374,16 @@ export function RecipeDetail({
                               type="checkbox"
                               checked={hasAtHome}
                               onChange={() => togglePantry(item.index)}
-                              className="mt-1 h-4 w-4 rounded border-[#e2bfb8] accent-[#16a34a] cursor-pointer"
+                              className="mt-1 h-4 w-4 rounded border-[#E2D5CD] accent-[#5E8C14] cursor-pointer"
                             />
                             <span
                               className={`text-sm leading-snug ${
                                 hasAtHome
-                                  ? 'line-through text-[#4f3733]'
-                                  : 'text-[#2d0b10]'
+                                  ? 'line-through text-[#2F4508]'
+                                  : 'text-[#4E070C]'
                               }`}
                             >
-                              <strong className="font-mono tabular-nums font-bold text-[#400100] mr-1.5">
+                              <strong className="font-mono tabular-nums font-bold text-[#4E070C] mr-1.5">
                                 {item.quantity}
                               </strong>
                               {item.displayName}
@@ -405,8 +405,8 @@ export function RecipeDetail({
                               }
                               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                                 inBasket
-                                  ? 'bg-[#ae2818] border-[#ae2818] text-white'
-                                  : 'bg-white border-[#e2bfb8] text-[#ae2818] hover:border-[#ae2818]'
+                                  ? 'bg-[#D22701] border-[#D22701] text-white'
+                                  : 'bg-white border-[#E2D5CD] text-[#D22701] hover:border-[#FF670E]'
                               }`}
                             >
                               {inBasket ? (
@@ -430,7 +430,7 @@ export function RecipeDetail({
             ))}
           </div>
 
-          <div className="pt-4 border-t border-[#ffe1e2] flex flex-col sm:flex-row gap-2.5">
+          <div className="pt-4 border-t border-[#E2D5CD] flex flex-col sm:flex-row gap-2.5">
             <button
               type="button"
               disabled={missingBasketItems.length === 0}
@@ -443,7 +443,7 @@ export function RecipeDetail({
             <button
               type="button"
               onClick={onOpenBasket}
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#ffe9e9] border border-[#e2bfb8] text-xs sm:text-sm font-semibold text-[#ae2818] hover:bg-[#ffe1e2] transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#FDE4CE]/75 border border-[#E2D5CD] text-xs sm:text-sm font-semibold text-[#D22701] hover:bg-[#FDE4CE] transition-colors whitespace-nowrap cursor-pointer"
             >
               {t(lang, 'navBasket')}
             </button>
@@ -452,16 +452,16 @@ export function RecipeDetail({
 
         {/* Right: Step-by-Step Method + Integrated Kitchen Timer */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="bg-white border border-[#e2bfb8] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+          <div className="bg-white border border-[#E2D5CD] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
             <div className="flex items-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-[#ffdad4] flex items-center justify-center text-[#ae2818] shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[#FDE4CE] flex items-center justify-center text-[#D22701] shrink-0">
                 <Clock className="w-5 h-5" />
               </div>
               <div>
-                <span className="block text-xs font-semibold text-[#8e706b]">
+                <span className="block text-xs font-semibold text-[#7C4A32]">
                   {t(lang, 'timerTitle')}
                 </span>
-                <span className="block font-mono tabular-nums text-2xl font-bold text-[#2d0b10]">
+                <span className="block font-mono tabular-nums text-2xl font-bold text-[#4E070C]">
                   {formatTimer(secondsLeft)}
                 </span>
               </div>
@@ -476,7 +476,7 @@ export function RecipeDetail({
                     setTimerRunning(false);
                     setSecondsLeft(preset * 60);
                   }}
-                  className="px-2.5 py-1.5 rounded-md bg-[#fff0f0] border border-[#e2bfb8] text-xs font-mono tabular-nums font-semibold text-[#2d0b10] hover:border-[#ae2818] cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-md bg-[#FFF3E8] border border-[#E2D5CD] text-xs font-mono tabular-nums font-semibold text-[#4E070C] hover:border-[#FF670E] cursor-pointer"
                 >
                   {preset}m
                 </button>
@@ -503,7 +503,7 @@ export function RecipeDetail({
                   setTimerRunning(false);
                   setSecondsLeft(initialSeconds);
                 }}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#ffe9e9] border border-[#e2bfb8] text-xs font-semibold text-[#ae2818] hover:bg-[#ffe1e2] transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#FDE4CE]/75 border border-[#E2D5CD] text-xs font-semibold text-[#D22701] hover:bg-[#FDE4CE] transition-colors whitespace-nowrap cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{t(lang, 'timerReset')}</span>
@@ -511,8 +511,8 @@ export function RecipeDetail({
             </div>
           </div>
 
-          <div className="bg-white border border-[#e2bfb8] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs">
-            <h2 className="font-editorial text-2xl font-semibold text-[#2d0b10]">
+          <div className="bg-white border border-[#E2D5CD] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs">
+            <h2 className="font-editorial text-2xl font-semibold text-[#4E070C]">
               {t(lang, 'stepsTitle')}
             </h2>
 
@@ -523,7 +523,7 @@ export function RecipeDetail({
                 return (
                   <li
                     key={idx}
-                    className="flex items-start gap-4 pb-5 border-b border-[#ffe1e2] last:border-b-0 last:pb-0"
+                    className="flex items-start gap-4 pb-5 border-b border-[#E2D5CD] last:border-b-0 last:pb-0"
                   >
                     <button
                       type="button"
@@ -531,8 +531,8 @@ export function RecipeDetail({
                       aria-label={`Toggle step ${idx + 1}`}
                       className={`mt-0.5 w-7 h-7 rounded-lg border font-mono tabular-nums text-xs font-bold flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                         done
-                          ? 'bg-[#16a34a] border-[#16a34a] text-white'
-                          : 'bg-[#fff0f0] border-[#e2bfb8] text-[#ae2818] hover:border-[#ae2818]'
+                          ? 'bg-[#AAD15F] border-[#5E8C14] text-[#2F4508]'
+                          : 'bg-[#FFF3E8] border-[#E2D5CD] text-[#D22701] hover:border-[#FF670E]'
                       }`}
                     >
                       {done ? <Check className="w-3.5 h-3.5" /> : idx + 1}
@@ -541,7 +541,7 @@ export function RecipeDetail({
                     <div className="flex-1 space-y-2">
                       <p
                         className={`text-sm sm:text-base leading-relaxed ${
-                          done ? 'line-through text-[#8e706b]' : 'text-[#2d0b10]'
+                          done ? 'line-through text-[#7C4A32]' : 'text-[#4E070C]'
                         }`}
                       >
                         {step}
@@ -553,7 +553,7 @@ export function RecipeDetail({
                             setSecondsLeft(stepMins * 60);
                             setTimerRunning(true);
                           }}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#ae2818] hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D22701] hover:text-[#FF670E] hover:underline cursor-pointer"
                         >
                           <Clock className="w-3.5 h-3.5" />
                           <span className="font-mono tabular-nums">

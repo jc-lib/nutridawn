@@ -9,9 +9,12 @@ import { getCuratedFallbackRecipes } from '../data/curatedFallbacks';
 
 const DEFAULT_CLOUDFLARE_WORKER_URL = 'https://nutridawn-api.clbrsnc.workers.dev';
 const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const GUARDRAIL_STATS_KEY = 'nutridawn_guardrail_stats';
 const API_SETTINGS_KEY = 'nutridawn_api_settings_v1';
+
+const NON_EDIBLE_PANTRY_PATTERN =
+  /\b(glass|broken\s+glass|plastic|bleach|detergent|soap|shampoo|battery|batteries|metal|nail|screw|paper|cardboard|sand|stone|pebble|chalk|chemical|poison|wood|sawdust|paint|kerosene|petrol|diesel|alcohol|tobacco|cigarette|কাঁচ|প্লাস্টিক|সাবান|ব্লিচ|ব্যাটারি|লোহা|কাগজ|বালি|পাথর|চক|বিষ|কাঠ|রঙ|কেরোসিন|পেট্রোল)\b/i;
 
 export function getApiSettings(): ApiSettings {
   try {
@@ -281,7 +284,6 @@ function findUnreferencedIngredients(recipe: RecipeOption): string[] {
   const missingFromSteps: string[] = [];
 
   for (const ing of recipe.ingredients) {
-    // Check both displayName (works for EN and BN) and englishSearchQuery (for EN)
     const candidatePhrases = [ing.displayName, ing.englishSearchQuery]
       .map((s) => (s || '').toLowerCase().replace(/[^a-z0-9\u0980-\u09ff\s-]/g, ' '))
       .filter(Boolean);
@@ -294,7 +296,6 @@ function findUnreferencedIngredients(recipe: RecipeOption): string[] {
 
     if (tokens.length === 0) continue;
 
-    // Match if any meaningful token (or singular stem) appears in the instructions
     const matched = tokens.some((tok) => {
       const stem = tok.endsWith('s') && tok.length > 4 ? tok.slice(0, -1) : tok;
       return stepsLower.includes(tok) || stepsLower.includes(stem);
@@ -354,14 +355,14 @@ export function validateMealPlan(
       .join(' ');
     const dishFullText = `${recipe.title} ${recipe.subtitle} ${recipe.categoryTag} ${ingredientCorpus} ${recipe.steps.join(' ')}`;
 
-    // 1. Prep-time upper limit check
+    // 1. Prep-time upper limit check (strictly enforces <= 5, <= 10, and <= 15 min bounds)
     if (maxPrep > 0 && recipe.prepMinutes > maxPrep) {
       violations.push(
-        `"${recipe.title}" takes ${recipe.prepMinutes} mins (exceeds ${maxPrep} min limit)`
+        `"${recipe.title}" takes ${recipe.prepMinutes} mins (strictly exceeds ${maxPrep} min limit)`
       );
     }
 
-    // 2. Practical step-count & cumulative step-duration check (Point 11)
+    // 2. Practical step-count & cumulative step-duration check
     if (recipe.steps.length < 3 || recipe.ingredients.length < 3) {
       violations.push(
         `"${recipe.title}" has incomplete ingredients or fewer than 3 clear preparation steps`
@@ -374,7 +375,7 @@ export function validateMealPlan(
       );
     }
 
-    // 3. Ingredient-to-step cross-verification (Point 12)
+    // 3. Ingredient-to-step cross-verification
     const orphanedIngredients = findUnreferencedIngredients(recipe);
     if (orphanedIngredients.length > 0) {
       violations.push(
@@ -494,13 +495,16 @@ function buildPrompts(
 
   const langInstruction =
     lang === 'bn'
-      ? 'Write all user-facing display fields (categoryTag, title, subtitle, glycemicTag, healthRationale, ingredients.quantity, ingredients.displayName, ingredients.aisle, pantrySwap fields, steps) in natural, clean Bengali Unicode (বাংলা). Keep ingredients.englishSearchQuery and photoKeywords strictly in concise English.'
-      : 'Write all fields in clear, warm, practical English.';
+      ? 'Write all user-facing display fields (categoryTag, title, titleBn, subtitle, glycemicTag, healthRationale, ingredients.quantity, ingredients.displayName, ingredients.aisle, pantrySwap fields, steps) in natural, clean Bengali Unicode (প্রমিত বাংলা লিপি). Keep ingredients.englishSearchQuery and photoKeywords strictly in concise English.'
+      : 'Write all fields in clear, warm, practical English, and always populate titleBn with the natural Bengali dish name in clean Bengali Unicode (প্রমিত বাংলা লিপি).';
 
-  let timingRule = `Every recipe MUST realistically cook from scratch in <= ${prep || 15} minutes.`;
+  let timingRule = `STRICT PREP-TIME CAP: Every recipe MUST realistically cook from scratch in <= ${prep || 15} minutes (prepMinutes MUST be <= ${prep || 15}).`;
   if (prep === 5) {
     timingRule =
       'STRICT 5-MINUTE EXPRESS RULE: Every dish MUST genuinely take <= 5 minutes start-to-plate from raw kitchen staples with ZERO boiling water/eggs, ZERO kneading/rolling roti/ruti, ZERO cooking legumes/ghugni, and ZERO cooking raw fish/prawns/meat. Only use instant no-cook assembly or quick 3-minute single-pan sauté/toast (such as Doi-Chira with Fruit & Seeds, Roasted Chana Sattu / Curd Smoothie, Sprouted Moong & Cucumber Chaat, Mashed Paneer/Chhena Herb Toast, Instant Rolled Oats Bowl, or 4-Minute Pan Egg Bhurji/Omelette Toast when diet permits).';
+  } else if (prep === 15) {
+    timingRule =
+      'STRICT 15-MINUTE LIMIT: Every recipe MUST realistically prepare and cook from scratch in <= 15 minutes (prepMinutes <= 15). Do NOT suggest slow-simmered dishes, soaking-required batters, or multi-step items taking more than 15 minutes.';
   } else if (prep === 0) {
     timingRule =
       'WEEKEND / NO TIME BOUND (20-40 mins allowed): Include beloved traditional rolled, stuffed, or slow-cooked breakfast classics matching the cuisine while honoring all user-supplied dietary constraints.';
@@ -528,7 +532,7 @@ function buildPrompts(
     .join(' ');
 
   const pantryNote = profile.pantryInput?.trim()
-    ? `MANDATORY PANTRY INGREDIENT RULE: The user has entered "${profile.pantryInput.trim().slice(0, 220)}" on hand. You MUST creatively feature at least one of those pantry ingredients inside EVERY SINGLE ONE of the 3 generated recipes (all 3 options, not just 1).`
+    ? `MANDATORY PANTRY INGREDIENT RULE: The user has entered "${profile.pantryInput.trim().slice(0, 220)}" on hand. Use only safe, edible food items from this list and creatively feature at least one edible pantry ingredient inside EVERY SINGLE ONE of the 3 generated recipes (all 3 options, not just 1).`
     : '';
 
   const excludeNote =
@@ -554,7 +558,7 @@ ${pantryNote ? `- ${pantryNote}` : ''} ${excludeNote ? `- ${excludeNote}` : ''}
 ${safetyFeedback ? `- CRITICAL GUARDRAIL CORRECTION: ${safetyFeedback}` : ''}
 - Ensure calories accurately match (proteinGrams * 4) + (carbsGrams * 4) + (fatGrams * 9).
 - Return ONLY valid JSON matching:
-{"options":[{"id":"opt-1","categoryTag":"Bengali Heritage","title":"Dish Name","subtitle":"1-line summary with proper accompaniment","prepMinutes":5,"calories":290,"proteinGrams":14,"carbsGrams":34,"fatGrams":8,"glycemicTag":"Low-GI Balanced","healthRationale":"Why this fits the user's preferences and constraints","photoKeywords":"3 English keywords","ingredients":[{"quantity":"1/2 cup","displayName":"Sprouted moong","englishSearchQuery":"sprouted moong","aisle":"Produce & Sprouts"}],"pantrySwap":{"original":"White bread","replacement":"Multigrain toast","impactNote":"Higher fiber"},"steps":["Step 1","Step 2","Step 3","Step 4: Plate neatly and serve with accompaniment"]}]}`;
+{"options":[{"id":"opt-1","categoryTag":"Bengali Heritage","title":"Dish Name","titleBn":"বাংলা পদের নাম","subtitle":"1-line summary with proper accompaniment","prepMinutes":5,"calories":290,"proteinGrams":14,"carbsGrams":34,"fatGrams":8,"glycemicTag":"Low-GI Balanced","healthRationale":"Why this fits the user's preferences and constraints","photoKeywords":"3 English keywords","ingredients":[{"quantity":"1/2 cup","displayName":"Sprouted moong","englishSearchQuery":"sprouted moong","aisle":"Produce & Sprouts"}],"pantrySwap":{"original":"White bread","replacement":"Multigrain toast","impactNote":"Higher fiber"},"steps":["Step 1","Step 2","Step 3","Step 4: Plate neatly and serve with accompaniment"]}]}`;
 
   const userPrompt = `Generate 3 creative, authentic, properly served, strictly time-accurate ${cuisineSpec.label} (${dietLabel}) breakfast options in strict JSON matching the user-supplied constraint "${cond.label}"${
     profile.pantryInput?.trim() ? ` featuring ${profile.pantryInput.trim()} in all 3 dishes` : ''
@@ -579,6 +583,10 @@ function normalizeOptions(rawParsed: unknown): RecipeOption[] {
           : `nd-${Date.now()}-${idx}`,
       categoryTag: String(opt.categoryTag || 'Balanced Morning'),
       title: String(opt.title || `Morning Option ${idx + 1}`),
+      titleBn:
+        typeof opt.titleBn === 'string' && opt.titleBn.trim()
+          ? opt.titleBn.trim()
+          : undefined,
       subtitle: String(opt.subtitle || 'Wholesome, balanced morning meal served fresh.'),
       prepMinutes: Math.max(1, Math.round(Number(opt.prepMinutes) || 10)),
       calories: Math.max(100, Math.round(Number(opt.calories) || 300)),
@@ -756,6 +764,16 @@ export async function generateValidatedBreakfasts(
   lang: Language,
   excludeTitles: string[] = []
 ): Promise<{ options: RecipeOption[]; usedFallback: boolean }> {
+  // Safety Guardrail: Refuse non-edible or hazardous items in pantry input immediately
+  if (profile.pantryInput && NON_EDIBLE_PANTRY_PATTERN.test(profile.pantryInput)) {
+    updateGuardrailStats({ blockedViolations: 1 });
+    throw new Error(
+      lang === 'bn'
+        ? 'অনুগ্রহ করে শুধুমাত্র ভোজ্য রান্নার উপকরণ লিখুন। অখাদ্য বা অনিরাপদ বস্তু ব্যবহার করে রেসিপি তৈরি করা সম্ভব নয়।'
+        : 'Please enter only edible food ingredients. NutriDawn cannot generate recipes using non-edible or hazardous items.'
+    );
+  }
+
   updateGuardrailStats({ totalGenerations: 1 });
   const hasVarietySeed = excludeTitles.length > 0;
 

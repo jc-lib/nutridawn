@@ -51,6 +51,7 @@ export interface RecipeOption {
   id: string;
   categoryTag: string;
   title: string;
+  titleBn?: string;
   subtitle: string;
   prepMinutes: number;
   calories: number;

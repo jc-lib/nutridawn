@@ -85,6 +85,8 @@ export function RecipeDetail({
   }, [timerRunning]);
 
   const dishImg = resolveDishImage(recipe, 0);
+  const showBnSubtitle =
+    Boolean(recipe.titleBn) && recipe.titleBn?.trim() !== recipe.title.trim();
 
   const aisleGroups = useMemo(() => {
     const map = new Map<
@@ -231,9 +233,16 @@ export function RecipeDetail({
                 <span className="text-[#D99000]">{recipe.glycemicTag}</span>
               </div>
 
-              <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#4E070C] leading-tight">
-                {recipe.title}
-              </h1>
+              <div>
+                <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#4E070C] leading-tight">
+                  {recipe.title}
+                </h1>
+                {showBnSubtitle && (
+                  <p className="text-base font-medium text-[#7C4A32] mt-1">
+                    {recipe.titleBn}
+                  </p>
+                )}
+              </div>
 
               <p className="text-base text-[#4A2511] leading-relaxed">
                 {recipe.subtitle}
@@ -270,7 +279,7 @@ export function RecipeDetail({
                     {t(lang, 'caloriesUnit')}
                   </span>
                   <span className="block font-mono tabular-nums text-xl font-bold text-[#4E070C] mt-0.5">
-                    {recipe.calories}
+                    ~{recipe.calories}
                   </span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[#FFF3E8] border border-[#E2D5CD]">
@@ -278,7 +287,7 @@ export function RecipeDetail({
                     {t(lang, 'proteinLabel')}
                   </span>
                   <span className="block font-mono tabular-nums text-xl font-bold text-[#D22701] mt-0.5">
-                    {recipe.proteinGrams}g
+                    ~{recipe.proteinGrams}g
                   </span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[#FFF3E8] border border-[#E2D5CD]">
@@ -286,7 +295,7 @@ export function RecipeDetail({
                     {t(lang, 'carbsLabel')}
                   </span>
                   <span className="block font-mono tabular-nums text-xl font-bold text-[#4E070C] mt-0.5">
-                    {recipe.carbsGrams}g
+                    ~{recipe.carbsGrams}g
                   </span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[#FFF3E8] border border-[#E2D5CD]">
@@ -294,10 +303,16 @@ export function RecipeDetail({
                     {t(lang, 'fatLabel')}
                   </span>
                   <span className="block font-mono tabular-nums text-xl font-bold text-[#4E070C] mt-0.5">
-                    {recipe.fatGrams}g
+                    ~{recipe.fatGrams}g
                   </span>
                 </div>
               </div>
+
+              <p className="text-xs text-[#7C4A32] leading-relaxed">
+                {lang === 'bn'
+                  ? '* পুষ্টির মানগুলো আনুমানিক হিসাব মাত্র; দৈনন্দিন খাবার পরিকল্পনার জন্য, চিকিৎসকের পরামর্শের বিকল্প নয়।'
+                  : '* Approximate culinary estimates for everyday meal planning — not medical advice.'}
+              </p>
             </div>
           </div>
         </div>

@@ -36,6 +36,8 @@ function DishCard({
     resolveDishImage(recipe, index)
   );
   const [imgError, setImgError] = useState(false);
+  const showBnSubtitle =
+    Boolean(recipe.titleBn) && recipe.titleBn?.trim() !== recipe.title.trim();
 
   useEffect(() => {
     let active = true;
@@ -94,9 +96,16 @@ function DishCard({
             </span>
           </div>
 
-          <h3 className="font-editorial text-xl font-semibold text-[#4E070C] leading-snug">
-            {recipe.title}
-          </h3>
+          <div>
+            <h3 className="font-editorial text-xl font-semibold text-[#4E070C] leading-snug">
+              {recipe.title}
+            </h3>
+            {showBnSubtitle && (
+              <p className="text-sm font-medium text-[#7C4A32] mt-0.5">
+                {recipe.titleBn}
+              </p>
+            )}
+          </div>
 
           <p className="text-sm text-[#4A2511] leading-relaxed">
             {recipe.subtitle}
@@ -104,13 +113,13 @@ function DishCard({
 
           <div className="pt-2.5 border-t border-[#E2D5CD] flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#4A2511] font-mono tabular-nums">
             <span>
-              {recipe.calories} {t(lang, 'caloriesUnit')}
+              ~{recipe.calories} {t(lang, 'caloriesUnit')}
             </span>
             <span aria-hidden="true" className="text-[#E2D5CD]">
               ·
             </span>
             <span>
-              {recipe.proteinGrams}g {t(lang, 'proteinLabel')}
+              ~{recipe.proteinGrams}g {t(lang, 'proteinLabel')}
             </span>
             <span aria-hidden="true" className="text-[#E2D5CD]">
               ·
@@ -125,8 +134,8 @@ function DishCard({
               <ShieldCheck className="w-3.5 h-3.5 text-[#2F4508] shrink-0" />
               <span>
                 {lang === 'bn'
-                  ? 'নিরাপদ ও ক্যালোরি যাচাইকৃত'
-                  : 'Verified Safe & Macro-Checked'}
+                  ? 'ফিল্টার ও পুষ্টি যাচাইকৃত'
+                  : 'Filter & Macro Checked'}
               </span>
             </div>
           )}
@@ -280,7 +289,7 @@ export function OptionsGrid({
         ))}
       </div>
 
-      {/* Point 19: Concise non-medical safety notice directly below recommendations */}
+      {/* Concise non-medical safety notice directly below recommendations */}
       <div className="mt-6 px-4 py-3 rounded-xl bg-[#FFF3E8] border border-[#E2D5CD] flex items-start gap-2.5 text-xs text-[#4A2511] leading-relaxed">
         <Info className="w-4 h-4 text-[#D22701] shrink-0 mt-0.5" />
         <p>

@@ -17,28 +17,12 @@ const NON_EDIBLE_PANTRY_PATTERN =
   /\b(glass|broken\s+glass|plastic|bleach|detergent|soap|shampoo|battery|batteries|metal|nail|screw|paper|cardboard|sand|stone|pebble|chalk|chemical|poison|wood|sawdust|paint|kerosene|petrol|diesel|alcohol|tobacco|cigarette|কাঁচ|প্লাস্টিক|সাবান|ব্লিচ|ব্যাটারি|লোহা|কাগজ|বালি|পাথর|চক|বিষ|কাঠ|রঙ|কেরোসিন|পেট্রোল)\b/i;
 
 export function getApiSettings(): ApiSettings {
-  try {
-    const raw = window.localStorage.getItem(API_SETTINGS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<ApiSettings>;
-      return {
-        mode:
-          parsed.mode === 'groq_byok' || parsed.mode === 'gemini_byok'
-            ? parsed.mode
-            : 'proxy',
-        groqKey: typeof parsed.groqKey === 'string' ? parsed.groqKey : '',
-        geminiKey: typeof parsed.geminiKey === 'string' ? parsed.geminiKey : '',
-      };
-    }
-  } catch {
-    // ignore storage errors
-  }
   return { mode: 'proxy', groqKey: '', geminiKey: '' };
 }
 
-export function saveApiSettings(settings: ApiSettings): void {
+export function saveApiSettings(_settings: ApiSettings): void {
   try {
-    window.localStorage.setItem(API_SETTINGS_KEY, JSON.stringify(settings));
+    window.localStorage.removeItem(API_SETTINGS_KEY);
   } catch {
     // ignore storage errors
   }
@@ -658,7 +642,7 @@ async function callSelectedProvider(
       const apiKey = settings.geminiKey.trim();
       if (!apiKey) {
         throw new Error(
-          'Please enter your Google Gemini API key in AI Engine Settings (Key icon) or switch to Free Built-In Proxy.'
+          'Please enter your Google Gemini API key in AI Engine Settings or use Built-In Proxy.'
         );
       }
       const res = await fetch(
@@ -694,7 +678,7 @@ async function callSelectedProvider(
       const apiKey = settings.groqKey.trim();
       if (!apiKey) {
         throw new Error(
-          'Please enter your Groq API key in AI Engine Settings (Key icon) or switch to Free Built-In Proxy.'
+          'Please enter your Groq API key in AI Engine Settings or use Built-In Proxy.'
         );
       }
       const res = await fetch('[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)', {
@@ -726,7 +710,7 @@ async function callSelectedProvider(
       return parseJsonFromModelText(content);
     }
 
-    // Option 1 (Default): Built-in Cloudflare Groq Proxy (Zero Key Required)
+    // Option 1 (Default): Built-in Cloudflare Dual-AI Proxy (Groq primary + Gemini 3.5 Flash-Lite backup)
     const res = await fetch(DEFAULT_CLOUDFLARE_WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -745,7 +729,7 @@ async function callSelectedProvider(
 
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
-      throw new Error(`Cloudflare Groq proxy HTTP ${res.status}: ${errText.slice(0, 140)}`);
+      throw new Error(`Cloudflare proxy HTTP ${res.status}: ${errText.slice(0, 140)}`);
     }
 
     const data = await res.json();

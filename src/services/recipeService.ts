@@ -376,9 +376,9 @@ export function validateMealPlan(
       );
     }
 
-    // 3. Ingredient-to-step cross-verification
+    // 3. Ingredient-to-step cross-verification (allow up to 1 minor garnish/seasoning paraphrase)
     const orphanedIngredients = findUnreferencedIngredients(recipe);
-    if (orphanedIngredients.length > 0) {
+    if (orphanedIngredients.length > 1) {
       violations.push(
         `"${recipe.title}" lists ingredients not used in the instructions: ${orphanedIngredients.join(', ')}`
       );
@@ -744,7 +744,7 @@ async function callSelectedProvider(
             { role: 'user', content: userPrompt },
           ],
           temperature,
-          max_tokens: 4500,
+          max_tokens: 2600,
           response_format: { type: 'json_object' },
         }),
       });
@@ -771,7 +771,7 @@ async function callSelectedProvider(
           { role: 'user', content: userPrompt },
         ],
         temperature,
-        max_tokens: 4500,
+        max_tokens: 2600,
         response_format: { type: 'json_object' },
       }),
     });

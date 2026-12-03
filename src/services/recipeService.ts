@@ -541,7 +541,7 @@ ${macroBoundRule ? `- ${macroBoundRule}` : ''}
 ${pantryNote ? `- ${pantryNote}` : ''} ${excludeNote ? `- ${excludeNote}` : ''}
 ${safetyFeedback ? `- CRITICAL GUARDRAIL CORRECTION: ${safetyFeedback}` : ''}
 - Ensure calories accurately match (proteinGrams * 4) + (carbsGrams * 4) + (fatGrams * 9).
-- Return ONLY valid JSON matching:
+- Return ONLY a single valid JSON object (no markdown fences, no trailing notes) matching:
 {"options":[{"id":"opt-1","categoryTag":"Bengali Heritage","title":"Dish Name","titleBn":"বাংলা পদের নাম","subtitle":"1-line summary with proper accompaniment","prepMinutes":5,"calories":290,"proteinGrams":14,"carbsGrams":34,"fatGrams":8,"glycemicTag":"Low-GI Balanced","healthRationale":"Why this fits the user's preferences and constraints","photoKeywords":"3 English keywords","ingredients":[{"quantity":"1/2 cup","displayName":"Sprouted moong","englishSearchQuery":"sprouted moong","aisle":"Produce & Sprouts"}],"pantrySwap":{"original":"White bread","replacement":"Multigrain toast","impactNote":"Higher fiber"},"steps":["Step 1","Step 2","Step 3","Step 4: Plate neatly and serve with accompaniment"]}]}`;
 
   const userPrompt = `Generate 3 creative, authentic, properly served, strictly time-accurate ${cuisineSpec.label} (${dietLabel}) breakfast options in strict JSON matching the user-supplied constraint "${cond.label}"${
@@ -605,6 +605,43 @@ function normalizeOptions(rawParsed: unknown): RecipeOption[] {
   });
 }
 
+function extractFirstBalancedJsonObject(text: string): string {
+  const start = text.indexOf('{');
+  if (start === -1) return text;
+
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\' && inString) {
+      escaped = true;
+      continue;
+    }
+    if (ch === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (!inString) {
+      if (ch === '{') depth++;
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0) {
+          return text.slice(start, i + 1);
+        }
+      }
+    }
+  }
+
+  const lastBrace = text.lastIndexOf('}');
+  return lastBrace > start ? text.slice(start, lastBrace + 1) : text.slice(start);
+}
+
 function parseJsonFromModelText(rawContent: string): RecipeOption[] {
   const content = String(rawContent || '')
     .trim()
@@ -613,12 +650,7 @@ function parseJsonFromModelText(rawContent: string): RecipeOption[] {
     .replace(/\s*```$/i, '');
 
   if (!content) throw new Error('Empty AI response.');
-  const firstBrace = content.indexOf('{');
-  const lastBrace = content.lastIndexOf('}');
-  const slice =
-    firstBrace !== -1 && lastBrace > firstBrace
-      ? content.slice(firstBrace, lastBrace + 1)
-      : content;
+  const slice = extractFirstBalancedJsonObject(content);
   const repaired = slice.replace(/,\s*([}\]])/g, '$1');
   const parsed = JSON.parse(repaired);
   const normalized = normalizeOptions(parsed);
@@ -634,7 +666,7 @@ async function callSelectedProvider(
   const settings = getApiSettings();
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 28000);
-  const temperature = hasVarietySeed ? 0.82 : 0.72;
+  const temperature = hasVarietySeed ? 0.72 : 0.65;
 
   try {
     // Option 3: Direct Google Gemini API (BYOK)

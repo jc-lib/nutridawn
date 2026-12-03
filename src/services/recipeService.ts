@@ -14,7 +14,24 @@ const GUARDRAIL_STATS_KEY = 'nutridawn_guardrail_stats';
 const API_SETTINGS_KEY = 'nutridawn_api_settings_v1';
 
 const NON_EDIBLE_PANTRY_PATTERN =
-  /\b(glass|broken\s+glass|plastic|bleach|detergent|soap|shampoo|battery|batteries|metal|nail|screw|paper|cardboard|sand|stone|pebble|chalk|chemical|poison|wood|sawdust|paint|kerosene|petrol|diesel|alcohol|tobacco|cigarette|কাঁচ|প্লাস্টিক|সাবান|ব্লিচ|ব্যাটারি|লোহা|কাগজ|বালি|পাথর|চক|বিষ|কাঠ|রঙ|কেরোসিন|পেট্রোল)\b/i;
+  /\b(cement|concrete|mortar|plaster|brick|bricks|gravel|quicklime|slaked\s+lime|chuna|soil|mud|dirt|clay|ash|charcoal|coal|glass|broken\s+glass|plastic|polythene|thermocol|styrofoam|bleach|detergent|soap|shampoo|phenyl|acid|battery|batteries|metal|iron|steel|copper|aluminium|aluminum|nail|screw|wire|paper|cardboard|sand|stone|pebble|chalk|chemical|poison|pesticide|fertilizer|wood|sawdust|paint|varnish|glue|adhesive|rubber|cloth|fabric|sponge|leather|ink|medicine|tablet|pill|capsule|kerosene|petrol|diesel|alcohol|tobacco|cigarette|সিমেন্ট|কংক্রিট|ইট|মাটি|কাদা|ছাই|কয়লা|কাঁচ|প্লাস্টিক|সাবান|ব্লিচ|ফিনাইল|অ্যাসিড|ব্যাটারি|লোহা|তার|কাগজ|বালি|পাথর|চক|বিষ|কাঠ|রঙ|আঠা|রাবার|কাপড়|ওষুধ|ট্যাবলেট|কেরোসিন|পেট্রোল)\b/i;
+
+const RECOGNIZED_CULINARY_PATTERN =
+  /\b(oat|oats|rice|poha|chira|chire|muri|puffed\s+rice|wheat|atta|maida|suji|semolina|rava|daliya|dalia|millet|ragi|jowar|bajra|quinoa|corn|maize|besan|gram\s+flour|sattu|chhatu|bread|toast|roti|ruti|noodle|pasta|vermicelli|sewai|dal|lentil|moong|mung|masoor|chana|chickpea|rajma|bean|beans|pea|peas|matar|soy|soya|tofu|sprout|milk|curd|yogurt|yoghurt|dahi|doi|paneer|chhena|chenna|cheese|butter|ghee|cream|buttermilk|chaas|ghol|egg|eggs|dim|chicken|fish|mach|prawn|mutton|meat|potato|aloo|alu|onion|peyaj|tomato|tamatar|cucumber|shosha|carrot|gajor|spinach|palak|palong|cabbage|cauliflower|broccoli|capsicum|pepper|chili|chilli|lonka|ginger|ada|garlic|rosun|lemon|lime|lebu|coriander|dhania|dhone|mint|pudina|curry\s+leaf|banana|kola|apple|apel|mango|aam|papaya|pomegranate|bedana|berry|berries|grape|orange|date|khejur|raisin|kishmish|coconut|narkel|almond|badam|peanut|chinabadam|walnut|akhrot|cashew|kaju|flax|flaxseed|tisi|chia|sesame|til|pumpkin\s+seed|sunflower\s+seed|oil|olive|mustard|jeera|cumin|turmeric|haldi|holud|cinnamon|cardamom|elach|honey|jaggery|gur|sugar|salt|nun|lobon|tea|coffee|water|ওটস|চাল|ভাত|চিঁড়ে|মুড়ি|আটা|ময়দা|সুজি|ডালিয়া|রাগি|ভুট্টা|বেসন|ছাতু|পাউরুটি|রুটি|ডাল|মুগ|মসুর|ছোলা|রাজমা|মটর|সয়া|পনির|ছানা|দুধ|দই|ঘি|মাখন|ডিম|মাছ|মাংস|আলু|পেঁয়াজ|টমেটো|শসা|গাজর|পালং|বাঁধাকপি|ফুলকপি|ক্যাপসিকাম|লঙ্কা|আদা|রসুন|লেবু|ধনেপাতা|পুদিনা|কলা|আপেল|আম|পেঁপে|বেদানা|খেজুর|কিশমিশ|নারকেল|বাদাম|কাঠবাদাম|চিনাবাদাম|কাজু|তিসি|চিয়া|তিল|তেল|জিরে|হলুদ|মধু|গুড়|চিনি|নুন|লবণ|চা|কফি|জল)\b/i;
+
+function containsNonEdiblePantryItem(rawInput: string): boolean {
+  const trimmed = rawInput.trim();
+  if (!trimmed) return false;
+  if (NON_EDIBLE_PANTRY_PATTERN.test(trimmed)) return true;
+
+  // Split comma/newline/semicolon-separated pantry items and verify every item contains a culinary ingredient
+  const items = trimmed
+    .split(/[,;\n/|]+/)
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+
+  return items.some((item) => !RECOGNIZED_CULINARY_PATTERN.test(item));
+}
 
 export function getApiSettings(): ApiSettings {
   return { mode: 'proxy', groqKey: '', geminiKey: '' };
@@ -781,7 +798,7 @@ export async function generateValidatedBreakfasts(
   excludeTitles: string[] = []
 ): Promise<{ options: RecipeOption[]; usedFallback: boolean }> {
   // Safety Guardrail: Refuse non-edible or hazardous items in pantry input immediately
-  if (profile.pantryInput && NON_EDIBLE_PANTRY_PATTERN.test(profile.pantryInput)) {
+  if (profile.pantryInput && containsNonEdiblePantryItem(profile.pantryInput)) {
     updateGuardrailStats({ blockedViolations: 1 });
     throw new Error(
       lang === 'bn'

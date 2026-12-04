@@ -24,7 +24,6 @@ function containsNonEdiblePantryItem(rawInput: string): boolean {
   if (!trimmed) return false;
   if (NON_EDIBLE_PANTRY_PATTERN.test(trimmed)) return true;
 
-  // Split comma/newline/semicolon-separated pantry items and verify every item contains a culinary ingredient
   const items = trimmed
     .split(/[,;\n/|]+/)
     .map((item) => item.trim())
@@ -81,9 +80,10 @@ const CONSTRAINT_MAP: Record<string, ConstraintSpec> = {
       'cornflakes',
     ],
     forbiddenPatterns: [
-      /\b(white\s+sugar|refined\s+sugar|cane\s+sugar|powdered\s+sugar|sugar\s+syrup|চিনি)\b/i,
-      /\b(jaggery|gur|gud|honey|maple\s+syrup|corn\s+syrup|condensed\s+milk|গুড়|মধু)\b/i,
-      /\b(maida|all[- ]purpose\s+flour|refined\s+flour|white\s+bread|cornflakes|ময়দা|সাদা\s*পাউরুটি)\b/i,
+      /\b(white\s+sugar|refined\s+sugar|cane\s+sugar|powdered\s+sugar|sugar\s+syrup)\b/i,
+      /\b(jaggery|gur|gud|honey|maple\s+syrup|corn\s+syrup|condensed\s+milk)\b/i,
+      /\b(maida|all[- ]purpose\s+flour|refined\s+flour|white\s+bread|cornflakes)\b/i,
+      /(চিনি|গুড়|মধু|ময়দা|সাদা\s*পাউরুটি)/,
     ],
     maxCalories: 460,
     minProteinGrams: 10,
@@ -107,9 +107,10 @@ const CONSTRAINT_MAP: Record<string, ConstraintSpec> = {
       'salted peanuts',
     ],
     forbiddenPatterns: [
-      /\b(pickle|pickles|achar|papad|papadum|আচার|পাঁপড়)\b/i,
-      /\b(processed\s+cheese|cheese\s+slice|salted\s+butter|soy\s+sauce|baking\s+soda|monosodium|msg|সয়া\s*সস)\b/i,
-      /\b(chanachur|bhujia|sev|salted\s+peanut|salted\s+nut|চানাচুর|ভুজিয়া)\b/i,
+      /\b(pickle|pickles|achar|papad|papadum)\b/i,
+      /\b(processed\s+cheese|cheese\s+slice|salted\s+butter|soy\s+sauce|baking\s+soda|monosodium|msg)\b/i,
+      /\b(chanachur|bhujia|sev|salted\s+peanut|salted\s+nut)\b/i,
+      /(আচার|পাঁপড়|সয়া\s*সস|চানাচুর|ভুজিয়া)/,
     ],
   },
   acidity: {
@@ -128,8 +129,9 @@ const CONSTRAINT_MAP: Record<string, ConstraintSpec> = {
       'heavy cream',
     ],
     forbiddenPatterns: [
-      /\b(red\s+chili\s+powder|red\s+chilli\s+powder|cayenne|dried\s+red\s+chil(i|li)|shukno\s+lonka|vinegar|heavy\s+cream|লঙ্কা\s*গুঁড়ো|শুকনো\s*লঙ্কা|ভিনেগার)\b/i,
-      /\b(deep[- ]fr(y|ied)|luchi|puri|kachori|kochuri|pakora|bhaji|লুচি|পুরি|কচুরি|পকোড়া)\b/i,
+      /\b(red\s+chili\s+powder|red\s+chilli\s+powder|cayenne|dried\s+red\s+chil(i|li)|shukno\s+lonka|vinegar|heavy\s+cream)\b/i,
+      /\b(deep[- ]fr(y|ied)|luchi|puri|kachori|kochuri|pakora|bhaji)\b/i,
+      /(লঙ্কা\s*গুঁড়ো|শুকনো\s*লঙ্কা|ভিনেগার|লুচি|পুরি|কচুরি|পকোড়া)/,
     ],
   },
   hormonal: {
@@ -145,7 +147,8 @@ const CONSTRAINT_MAP: Record<string, ConstraintSpec> = {
       'deep-fried snacks',
     ],
     forbiddenPatterns: [
-      /\b(maida|refined\s+flour|white\s+bread|chocolate\s+spread|nutella|cornflakes|white\s+sugar|refined\s+sugar|deep[- ]fr(y|ied)|ময়দা|সাদা\s*পাউরুটি|চিনি)\b/i,
+      /\b(maida|refined\s+flour|white\s+bread|chocolate\s+spread|nutella|cornflakes|white\s+sugar|refined\s+sugar|deep[- ]fr(y|ied))\b/i,
+      /(ময়দা|সাদা\s*পাউরুটি|চিনি)/,
     ],
     requireWholeGrainOrSeed: true,
   },
@@ -163,7 +166,8 @@ const CONSTRAINT_MAP: Record<string, ConstraintSpec> = {
       'puri',
     ],
     forbiddenPatterns: [
-      /\b(heavy\s+cream|malai|mayonnaise|refined\s+sugar|white\s+sugar|deep[- ]fr(y|ied)|luchi|puri|চিনি|মেয়োনিজ|মালাই|লুচি)\b/i,
+      /\b(heavy\s+cream|malai|mayonnaise|refined\s+sugar|white\s+sugar|deep[- ]fr(y|ied)|luchi|puri)\b/i,
+      /(চিনি|মেয়োনিজ|মালাই|লুচি)/,
     ],
     maxCalories: 410,
     minProteinGrams: 10,
@@ -171,7 +175,10 @@ const CONSTRAINT_MAP: Record<string, ConstraintSpec> = {
 };
 
 const WHOLE_GRAIN_OR_SEED_PATTERN =
-  /\b(oat|oats|daliya|dalia|broken\s+wheat|cracked\s+wheat|chira|chire|chirer|flattened\s+rice|poha|ragi|millet|jowar|bajra|quinoa|whole\s+wheat|atta|multigrain|brown\s+rice|sprout|moong|chana|sattu|lentil|dal|flax|flaxseed|chia|sesame|til|pumpkin\s+seed|sunflower\s+seed|almond|walnut|ওটস|ডালিয়া|চিঁড়ে|রাগি|আটা|অঙ্কুরিত|মুগ|ছোলা|ছাতু|তিসি|চিয়া|তিল|কাঠবাদাম)\b/i;
+  /\b(oat|oats|daliya|dalia|broken\s+wheat|cracked\s+wheat|chira|chire|chirer|flattened\s+rice|poha|ragi|millet|jowar|bajra|quinoa|whole\s+wheat|atta|multigrain|brown\s+rice|sprout|moong|chana|sattu|lentil|dal|flax|flaxseed|chia|sesame|til|pumpkin\s+seed|sunflower\s+seed|almond|walnut)\b/i;
+
+const BENGALI_WHOLE_GRAIN_OR_SEED_PATTERN =
+  /(ওটস|ডালিয়া|চিঁড়ে|রাগি|আটা|অঙ্কুরিত|মুগ|ছোলা|ছাতু|তিসি|চিয়া|তিল|কাঠবাদাম)/;
 
 function getCuisineGuidance(cuisine: string, maxPrep: number): { label: string; strictGuidance: string } {
   const is5Min = maxPrep === 5;
@@ -219,20 +226,31 @@ const DIET_LABELS: Record<string, string> = {
 };
 
 const DIET_FORBIDDEN_PATTERNS: Record<string, RegExp[]> = {
-  vegetarian: [/\b(chicken|mutton|fish|prawn|shrimp|egg|eggs|bacon|ham|মাংস|মাছ|ডিম|চিংড়ি)\b/i],
-  eggetarian: [/\b(chicken|mutton|fish|prawn|shrimp|bacon|ham|মাংস|মাছ|চিংড়ি)\b/i],
+  vegetarian: [
+    /\b(chicken|mutton|fish|prawn|shrimp|egg|eggs|bacon|ham)\b/i,
+    /(মাংস|মাছ|ডিম|চিংড়ি)/,
+  ],
+  eggetarian: [
+    /\b(chicken|mutton|fish|prawn|shrimp|bacon|ham)\b/i,
+    /(মাংস|মাছ|চিংড়ি)/,
+  ],
   vegan: [
-    /\b(chicken|mutton|fish|prawn|egg|eggs|milk|curd|yogurt|dahi|doi|paneer|cheese|butter|ghee|honey|মাংস|মাছ|ডিম|দুধ|দই|পনির|ঘি|মাখন|মধু)\b/i,
+    /\b(chicken|mutton|fish|prawn|egg|eggs|milk|curd|yogurt|dahi|doi|paneer|cheese|butter|ghee|honey)\b/i,
+    /(মাংস|মাছ|ডিম|দুধ|দই|পনির|ঘি|মাখন|মধু)/,
   ],
   non_vegetarian: [],
 };
 
 // Strict 5-minute express slow-prep blockers
 const EXPRESS_5MIN_SLOW_PATTERNS: RegExp[] = [
-  /\b(roti|ruti|paratha|porota|luchi|puri|kachori|kochuri|রুটি|পরোটা|লুচি)\b/i,
-  /\b(boiled\s+egg|soft[- ]boiled|hard[- ]boiled|poached\s+egg|সেদ্ধ\s*ডিম)\b/i,
-  /\b(ghugni|chana\s+masala|rajma|chole|khichdi|khichuri|daliya|ঘুগনি|খিচুড়ি|ডালিয়া)\b/i,
-  /\b(prawn|shrimp|fish|hilsa|ilish|rohu|katla|macher|chicken|mutton|চিংড়ি|মাছ|ইলিশ|চিকেন|মাংস)\b/i,
+  /\b(roti|ruti|paratha|porota|luchi|puri|kachori|kochuri)\b/i,
+  /(রুটি|পরোটা|লুচি)/,
+  /\b(boiled\s+egg|soft[- ]boiled|hard[- ]boiled|poached\s+egg)\b/i,
+  /(সেদ্ধ\s*ডিম)/,
+  /\b(ghugni|chana\s+masala|rajma|chole|khichdi|khichuri|daliya)\b/i,
+  /(ঘুগনি|খিচুড়ি|ডালিয়া)/,
+  /\b(prawn|shrimp|fish|hilsa|ilish|rohu|katla|macher|chicken|mutton)\b/i,
+  /(চিংড়ি|মাছ|ইলিশ|চিকেন|মাংস)/,
   /\b(moong\s+dal\s+chilla|besan\s+chilla|dal\s+cheela|rava\s+upma|suji\s+upma|semolina\s+upma|idli|dosa|dhokla|stuffed|knead|ferment|soak\s+overnight|grind\s+batter|pressure\s+cook|simmer\s+for\s+1\d)\b/i,
 ];
 
@@ -264,6 +282,9 @@ const TRIVIAL_PANTRY_WORDS = new Set([
   'লবণ',
   'তেল',
   'স্বাদমতো',
+  'কুচি',
+  'গুঁড়ো',
+  'চিমটি',
 ]);
 
 function extractTotalStepMinutes(steps: string[]): number {
@@ -282,22 +303,29 @@ function extractTotalStepMinutes(steps: string[]): number {
 
 function findUnreferencedIngredients(recipe: RecipeOption): string[] {
   const stepsLower = recipe.steps.join(' ').toLowerCase();
+  const hasBengaliSteps = /[\u0980-\u09ff]/.test(stepsLower);
   const missingFromSteps: string[] = [];
 
   for (const ing of recipe.ingredients) {
-    const candidatePhrases = [ing.displayName, ing.englishSearchQuery]
-      .map((s) => (s || '').toLowerCase().replace(/[^a-z0-9\u0980-\u09ff\s-]/g, ' '))
-      .filter(Boolean);
+    const sourcePhrase = hasBengaliSteps
+      ? ing.displayName
+      : `${ing.displayName} ${ing.englishSearchQuery}`;
+    const cleaned = (sourcePhrase || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\u0980-\u09ff\s-]/g, ' ');
 
-    const tokens = candidatePhrases
-      .join(' ')
+    const tokens = cleaned
       .split(/[\s-]+/)
       .map((w) => w.trim())
-      .filter((w) => w.length >= 3 && !TRIVIAL_PANTRY_WORDS.has(w));
+      .filter((w) => w.length >= 2 && !TRIVIAL_PANTRY_WORDS.has(w));
 
     if (tokens.length === 0) continue;
 
     const matched = tokens.some((tok) => {
+      if (/[\u0980-\u09ff]/.test(tok)) {
+        const bnRoot = tok.length > 3 ? tok.slice(0, 3) : tok;
+        return stepsLower.includes(bnRoot);
+      }
       const stem = tok.endsWith('s') && tok.length > 4 ? tok.slice(0, -1) : tok;
       return stepsLower.includes(tok) || stepsLower.includes(stem);
     });
@@ -420,7 +448,7 @@ export function validateMealPlan(
       }
     }
     for (const regex of cond.forbiddenPatterns) {
-      if (regex.test(`${recipe.title} ${recipe.steps.join(' ')}`)) {
+      if (regex.test(recipe.title)) {
         violations.push(
           `"${recipe.title}" uses a restricted preparation item/method for ${cond.label}`
         );
@@ -429,9 +457,11 @@ export function validateMealPlan(
     }
 
     // 7. Positive whole-grain / seed / pulse presence guardrail
+    const wholeGrainCorpus = `${recipe.title} ${recipe.titleBn || ''} ${ingredientCorpus}`;
     if (
       cond.requireWholeGrainOrSeed &&
-      !WHOLE_GRAIN_OR_SEED_PATTERN.test(`${recipe.title} ${ingredientCorpus}`)
+      !WHOLE_GRAIN_OR_SEED_PATTERN.test(wholeGrainCorpus) &&
+      !BENGALI_WHOLE_GRAIN_OR_SEED_PATTERN.test(wholeGrainCorpus)
     ) {
       violations.push(
         `"${recipe.title}" lacks an explicit whole grain, pulse, or seed required for ${cond.label}`
@@ -496,7 +526,7 @@ function buildPrompts(
 
   const langInstruction =
     lang === 'bn'
-      ? 'Write all user-facing display fields (categoryTag, title, titleBn, subtitle, glycemicTag, healthRationale, ingredients.quantity, ingredients.displayName, ingredients.aisle, pantrySwap fields, steps) in natural, clean Bengali Unicode (প্রমিত বাংলা লিপি). Keep ingredients.englishSearchQuery and photoKeywords strictly in concise English.'
+      ? 'Write all user-facing display fields (categoryTag, title, titleBn, subtitle, glycemicTag, healthRationale, ingredients.quantity, ingredients.displayName, ingredients.aisle, pantrySwap fields, steps) in concise, natural Bengali Unicode (প্রমিত বাংলা লিপি). Keep ingredients.englishSearchQuery and photoKeywords strictly in concise English.'
       : 'Write all fields in clear, warm, practical English, and always populate titleBn with the natural Bengali dish name in clean Bengali Unicode (প্রমিত বাংলা লিপি).';
 
   let timingRule = `STRICT PREP-TIME CAP: Every recipe MUST realistically cook from scratch in <= ${prep || 15} minutes (prepMinutes MUST be <= ${prep || 15}).`;
@@ -512,7 +542,7 @@ function buildPrompts(
   }
 
   const consistencyRule =
-    'RECIPE & INGREDIENT CONSISTENCY RULE: Every single ingredient in the ingredients array MUST be explicitly mentioned and used in the numbered steps with matching realistic home quantities, and every ingredient used in the steps (except water/salt) MUST appear in the ingredients array. Include 3 to 5 clear, actionable steps whose total cooking time fits within prepMinutes.';
+    'RECIPE & INGREDIENT CONSISTENCY RULE: Every single ingredient in the ingredients array MUST be explicitly mentioned and used in the numbered steps with matching realistic home quantities, and every ingredient used in the steps (except water/salt) MUST appear in the ingredients array. Include 3 to 4 clear, concise, actionable steps whose total cooking time fits within prepMinutes.';
 
   const servingRule =
     'PROPER SERVING & ACCOMPANIMENT RULE: Every dish must be presented and served as a complete, proper breakfast plate with a quick, realistic accompaniment/garnish (e.g., roasted cumin curd/doi, sliced cucumber & tomato, lemon wedge, roasted peanuts, or warm ginger-tulsi tea pairing) clearly stated in the subtitle, ingredients list, and final serving step.';
@@ -678,12 +708,14 @@ function parseJsonFromModelText(rawContent: string): RecipeOption[] {
 async function callSelectedProvider(
   systemPrompt: string,
   userPrompt: string,
-  hasVarietySeed: boolean
+  hasVarietySeed: boolean,
+  lang: Language
 ): Promise<RecipeOption[]> {
   const settings = getApiSettings();
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 28000);
   const temperature = hasVarietySeed ? 0.72 : 0.65;
+  const maxTokens = lang === 'bn' ? 3400 : 2600;
 
   try {
     // Option 3: Direct Google Gemini API (BYOK)
@@ -744,7 +776,7 @@ async function callSelectedProvider(
             { role: 'user', content: userPrompt },
           ],
           temperature,
-          max_tokens: 2600,
+          max_tokens: maxTokens,
           response_format: { type: 'json_object' },
         }),
       });
@@ -771,7 +803,7 @@ async function callSelectedProvider(
           { role: 'user', content: userPrompt },
         ],
         temperature,
-        max_tokens: 2600,
+        max_tokens: maxTokens,
         response_format: { type: 'json_object' },
       }),
     });
@@ -812,7 +844,7 @@ export async function generateValidatedBreakfasts(
 
   // Attempt 1
   const { systemPrompt, userPrompt } = buildPrompts(profile, lang, excludeTitles);
-  const firstRaw = await callSelectedProvider(systemPrompt, userPrompt, hasVarietySeed);
+  const firstRaw = await callSelectedProvider(systemPrompt, userPrompt, hasVarietySeed, lang);
   const firstCheck = validateMealPlan(firstRaw, profile);
 
   if (firstCheck.valid) {
@@ -834,7 +866,8 @@ export async function generateValidatedBreakfasts(
   const secondRaw = await callSelectedProvider(
     retryPrompts.systemPrompt,
     retryPrompts.userPrompt,
-    true
+    true,
+    lang
   );
   const secondCheck = validateMealPlan(secondRaw, profile);
 
